@@ -25,7 +25,7 @@ def quiz_submission(client, step_id, correct=15):
     with client.application.app_context():
         _, nonce, _ = _serializer().loads(quiz["challenge"])
         material = BANK[ALIASES.get(quiz["topic"], quiz["topic"])]
-        key = [answer for _, answer in build_questions(material, nonce)]
+        key = [answer for _, answer, _ in build_questions(material, nonce)]
     return {
         "challenge": quiz["challenge"],
         "answers": [answer if i < correct else answer % 4 + 1 for i, answer in enumerate(key)],

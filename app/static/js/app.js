@@ -26,7 +26,7 @@ function routeName(path) {
 
 function publicFrame(content) {
   app.innerHTML = `<div class="public">
-    <header class="public-header">${logo()}<nav class="public-nav" aria-label="Main navigation">
+    <header class="public-header"><div class="public-identity">${logo()}<span class="tiranga" aria-hidden="true"><span class="chakra"></span></span></div><nav class="public-nav" aria-label="Main navigation">
       <a href="/catalog" class="public-catalog">Library</a><a href="/login">Sign in</a>
       <a href="/register" class="button primary">Create account ${icon("arrow", true)}</a>
     </nav></header>
@@ -102,7 +102,7 @@ function landing() {
   <section class="landing-features" aria-label="What you can do">
     <a class="feature-card feature-library" href="/catalog"><span class="icon-frame">${icon("library")}</span><h2>Browse the shelves</h2><p>Search by title, author, or subject and see what’s available to borrow.</p><span class="feature-arrow">${icon("arrow")}</span></a>
     <a class="feature-card feature-picks" href="/recommendations"><span class="icon-frame">${icon("spark")}</span><h2>Find your next read</h2><p>Discover books for the subjects and topics you study.</p><span class="feature-arrow">${icon("arrow")}</span></a>
-    <a class="feature-card feature-courses" href="/courses"><span class="icon-frame">${icon("path")}</span><h2>Follow a study pathway</h2><p>Work through a course in order and unlock each topic by passing the quiz.</p><span class="feature-arrow">${icon("arrow")}</span></a>
+    <a class="feature-card feature-courses" href="/courses"><span class="icon-frame">${icon("path")}</span><h2>Follow a study pathway</h2><p>Use Study Compass to plan a session around the books you can get, then take the topic quiz.</p><span class="feature-arrow">${icon("arrow")}</span></a>
   </section>`);
   enableDepth();
 }

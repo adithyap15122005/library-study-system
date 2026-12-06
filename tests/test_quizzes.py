@@ -1,7 +1,7 @@
 from collections import Counter
 
 from app.extensions import db
-from app.models import Book, ProgressLedger, QuizAttempt, Topic
+from app.models import Book, ProgressLedger, QuizAttempt, Topic, book_topic
 from app.services.quiz_service import BANK
 from conftest import quiz_submission
 from scripts.curricula import CURRICULA
@@ -80,3 +80,46 @@ def test_saved_recommendation_replaced_after_stock_change(app, demo, sign_in, ch
     assert result["recommendations"][0]["book"]["available_copies"] > 0
     detail = client.get(f"/api/books/{original_id}").get_json()
     assert detail["related_books"][0]["book_id"] == expected_id
+
+
+def test_study_compass_combines_quiz_focus_loans_and_current_stock(app, demo, sign_in, change):
+    student, other = sign_in(), sign_in("other")
+    pathway = change(student, "POST", "/api/pathways", {
+        "name": "Study Compass", "target_goal": "Practise the topic",
+        "topic_ids": [demo["basics"], demo["stats"]],
+    }).get_json()["pathway"]
+    first, second = [step["pathway_topic_id"] for step in pathway["steps"]]
+    base = f"/api/pathway-topics/{first}"
+    assert other.get(f"{base}/compass").status_code == 403
+    assert student.get(f"/api/pathway-topics/{second}/compass").status_code == 409
+
+    with app.app_context():
+        db.session.execute(book_topic.update().where(book_topic.c.book_id == demo["python"]).values(is_featured=True))
+        alternate = Book(title="Alternate Python Guide", author="Test Author", description="Practice",
+                         total_copies=1, available_copies=1, topics=[db.session.get(Topic, demo["basics"])])
+        db.session.add(alternate)
+        db.session.flush()
+        alternate_id = alternate.book_id
+        db.session.commit()
+
+    initial = student.get(f"{base}/compass").get_json()
+    assert initial["review_focus"] == []
+    assert [book["book_id"] for book in initial["resources"]] == [demo["python"], alternate_id]
+    failed = change(student, "POST", f"{base}/complete", quiz_submission(student, first, correct=3))
+    assert failed.status_code == 200
+    plan = student.get(f"{base}/compass").get_json()
+    assert 1 <= len(plan["review_focus"]) <= 3
+    assert set(plan["review_focus"]) <= {term for term, _, _ in BANK["Python Basics"]}
+    assert "questions" not in plan
+
+    assert change(other, "POST", "/api/borrows", {"book_id": demo["python"]}).status_code == 201
+    after_checkout = student.get(f"{base}/compass").get_json()
+    assert [book["book_id"] for book in after_checkout["resources"]] == [alternate_id]
+    assert after_checkout["review_focus"] == plan["review_focus"]
+    assert change(student, "POST", "/api/borrows", {"book_id": alternate_id}).status_code == 201
+    on_loan = student.get(f"{base}/compass").get_json()["resources"]
+    assert [(book["book_id"], book["available_copies"], book["source"]) for book in on_loan] == [
+        (alternate_id, 0, "loan"),
+    ]
+    assert change(student, "POST", f"{base}/complete", quiz_submission(student, first)).status_code == 200
+    assert student.get(f"/api/pathway-topics/{second}/compass").get_json()["resources"] == []

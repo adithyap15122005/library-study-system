@@ -3,6 +3,7 @@
   --ivory: #fff5e0;
   --flag-green: #258651;
   --navy: #142956;
+  --chakra-blue: #163675;
   --saffron-wash: #ffe3ba;
   --green-wash: #d7ebce;
   --navy-wash: #e3eaf6;
@@ -19,19 +20,50 @@
   --tricolor: linear-gradient(90deg, var(--saffron) 0 33.33%, var(--ivory) 33.33% 66.67%, var(--flag-green) 66.67%);
   --lattice: repeating-linear-gradient(45deg, #774a2c13 0 1px, transparent 1px 16px),
     repeating-linear-gradient(-45deg, #335c4a12 0 1px, transparent 1px 16px);
+  --chakra-pattern: radial-gradient(circle, var(--chakra-blue) 0 13%, transparent 14%),
+    repeating-conic-gradient(from 1deg, var(--chakra-blue) 0deg 2.5deg, transparent 2.5deg 15deg);
   --deep-shadow: 0 20px 48px -24px #14295660, 0 2px 4px #47351212;
 }
 
 body {
+  isolation: isolate;
   background: var(--lattice),
-    radial-gradient(ellipse at 78% 0%, #fffbecad, transparent 55%) top / 100% 700px no-repeat,
-    linear-gradient(94deg, #f9cd96, var(--paper) 43%, #f7efd7 58%, #c7e0bd);
+    linear-gradient(180deg, #f6b369 0%, #ffdaaf 25%, #fff8e9 36% 63%, #d7ebc6 72%, #a6d19f 100%);
+  background-attachment: fixed;
 }
-body::before { content: ""; display: block; height: 6px; background: var(--tricolor); }
+body::before { content: ""; display: block; height: 7px; background: var(--tricolor); }
+body::after {
+  position: fixed;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(54vw, 575px);
+  aspect-ratio: 1;
+  border: 6px solid var(--chakra-blue);
+  border-radius: 50%;
+  background: var(--chakra-pattern);
+  opacity: .095;
+  pointer-events: none;
+  content: "";
+}
 h1, h2 { text-wrap: balance; }
 :focus-visible { outline-color: #204b91; }
 .public-header, .public-main, .public-footer { width: min(1250px, calc(100% - 72px)); }
 .public-header { min-height: 85px; }
+.public-identity { display: flex; align-items: center; gap: clamp(10px, 2.6vw, 29px); }
+.tiranga {
+  display: grid;
+  flex: 0 0 auto;
+  width: clamp(30px, 4vw, 53px);
+  aspect-ratio: 3 / 2;
+  place-items: center;
+  border: 1px solid #14295628;
+  box-shadow: 0 3px 8px #14295626;
+  background: linear-gradient(#ff9933 0 33.33%, #fff 33.33% 66.67%, #138808 66.67%);
+}
+.chakra { display: block; aspect-ratio: 1; border: .07em solid var(--chakra-blue); border-radius: 50%; background: var(--chakra-pattern); }
+.tiranga .chakra { width: 19%; border-width: 1px; }
 .public-header .brand strong, .sidebar .brand strong { font-size: 2rem; }
 .public-nav .button { border-radius: 999px; padding-inline: 1.15rem; }
 .public-footer { border-top: 3px solid transparent; border-image: var(--tricolor) 1; }
@@ -85,9 +117,8 @@ h1, h2 { text-wrap: balance; }
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 2px solid var(--navy);
-  background: radial-gradient(circle, var(--navy) 0 3px, transparent 3.5px),
-    repeating-conic-gradient(var(--navy) 0deg 2.5deg, var(--ivory) 2.5deg 15deg);
+  border: 2px solid var(--chakra-blue);
+  background: var(--chakra-pattern), var(--ivory);
 }
 .landing-features { margin: 13px 0 34px; }
 .feature-card { position: relative; min-height: 180px; padding: 22px 52px 24px 24px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--card-color) 60%, white); background: linear-gradient(145deg, var(--canvas), var(--card-color)); box-shadow: 0 5px 0 var(--card-edge), 0 22px 25px -23px var(--card-edge); transition: transform .23s, box-shadow .23s; }
@@ -159,6 +190,30 @@ thead { background: var(--mint); color: var(--navy); }
 .quiz-result-mark { display: grid; place-items: center; width: 48px; height: 48px; background: #e1efe6; color: var(--forest); border-radius: 15px; }
 .quiz-score { color: var(--forest); font: 500 clamp(2.5rem, 6vw, 4.4rem)/1 var(--display); }
 
+.compass-heading { display: flex; justify-content: space-between; align-items: start; gap: 18px; }
+.compass-heading .chakra { width: clamp(46px, 6vw, 78px); border-width: 3px; opacity: .78; }
+.compass-panel { border-top: 4px solid var(--saffron); box-shadow: var(--deep-shadow); }
+.compass-controls { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.compass-time { margin: 0; padding: 0; min-width: 0; border: 0; }
+.compass-time legend { margin-bottom: 6px; font-weight: 700; }
+.compass-time > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.compass-time label { display: flex; align-items: center; gap: 6px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.compass-time label:has(:checked) { border-color: var(--flag-green); background: var(--mint); }
+.compass-time input { margin: 0; accent-color: var(--forest); }
+.compass-focus { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 19px 0 12px; }
+.compass-resource { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; border-radius: 12px; background: linear-gradient(110deg, var(--saffron-wash), var(--ivory) 45%, var(--green-wash)); }
+.compass-book { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.compass-book h2 { font-size: clamp(1.25rem, 3vw, 1.85rem); margin-block: 4px 0; text-wrap: wrap; overflow-wrap: anywhere; }
+.compass-preview { margin-top: 10px; color: var(--muted); font-size: .9rem; }
+.compass-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 15px; list-style: none; }
+.compass-steps li { padding: 14px; border: 1px solid var(--line); border-top: 3px solid var(--saffron); border-radius: 10px; background: var(--surface); }
+.compass-steps li:nth-child(2) { border-top-color: var(--navy); }
+.compass-steps li:nth-child(3) { border-top-color: var(--flag-green); }
+.compass-steps h3 { margin: 5px 0; }
+.compass-steps p { color: var(--muted); }
+.compass-duration { font-size: .8rem; font-weight: 750; color: var(--forest); }
+.compass-return { margin-top: 17px; }
+
 @media (prefers-reduced-motion: no-preference) {
   .landing-copy, .dash-hero > div, .landing-features { animation: studio-enter .52s ease-out both; }
   .landing-features { animation-delay: .13s; }
@@ -183,9 +238,10 @@ thead { background: var(--mint); color: var(--navy); }
 }
 @media (max-width: 740px) {
   .sidebar { background: var(--tricolor) top / 100% 4px no-repeat, var(--sidebar-wash); }
+  .compass-steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 500px) {
-  .public-header { min-height: 73px; }
+  .public-header { min-height: 73px; gap: .7rem; }
   .public-nav { gap: 10px; }
   .public-nav .public-catalog { display: none; }
   .public-nav .button { font-size: .76rem; padding-inline: .75rem; }
@@ -193,4 +249,7 @@ thead { background: var(--mint); color: var(--navy); }
   .landing-copy h1 { font-size: clamp(2.6rem, 11vw, 3.8rem); }
   .quiz-options { margin-left: 0; }
   .step-assessment { grid-column: 2; }
+}
+@media (max-width: 360px) {
+  .public-identity .tiranga { display: none; }
 }

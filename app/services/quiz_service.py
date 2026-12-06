@@ -1,3 +1,4 @@
+from collections import Counter
 import hashlib
 import hmac
 import json
@@ -48,6 +49,15 @@ def material_for(topic):
     return topic.quiz_material or BANK.get(ALIASES.get(topic.name, topic.name))
 
 
+def latest_review_focus(step_id):
+    return db.session.scalar(
+        db.select(QuizAttempt.review_focus)
+        .where(QuizAttempt.pathway_topic_id == step_id)
+        .order_by(QuizAttempt.attempted_at.desc(), QuizAttempt.challenge_id.desc())
+        .limit(1)
+    ) or []
+
+
 def _require_material(topic):
     material = material_for(topic)
     if material is None:
@@ -70,21 +80,21 @@ def build_questions(material, nonce):
     terms, meanings, scenarios = zip(*material)
     questions = []
 
-    def add(level, prompt, correct, distractors):
+    def add(level, prompt, correct, distractors, concepts):
         options = [correct, *rng.sample(list(distractors), 3)]
         rng.shuffle(options)
         questions.append(({"number": len(questions) + 1, "level": level, "prompt": prompt,
-                           "choices": options}, options.index(correct) + 1))
+                           "choices": options}, options.index(correct) + 1, concepts))
 
     order = list(range(5))
     rng.shuffle(order)
     for i in order:
         add("Easy", f"Which concept matches this description? {meanings[i]}", terms[i],
-            (term for j, term in enumerate(terms) if i != j))
+            (term for j, term in enumerate(terms) if i != j), (terms[i],))
     rng.shuffle(order)
     for i in order:
         add("Medium", f"Which situation is the best example of {terms[i]}?", scenarios[i],
-            (scenario for j, scenario in enumerate(scenarios) if i != j))
+            (scenario for j, scenario in enumerate(scenarios) if i != j), (terms[i],))
     rng.shuffle(order)
     for i in order:
         j = (i + 1) % 5
@@ -94,7 +104,7 @@ def build_questions(material, nonce):
             if k not in {i, j}:
                 distractors.update((f"{terms[i]} first, then {terms[k]}", f"{terms[k]} first, then {terms[j]}"))
         add("Tough", f"Identify the two concepts in order. First: {scenarios[i]} Then: {scenarios[j]}",
-            correct, sorted(distractors))
+            correct, sorted(distractors), (terms[i], terms[j]))
     return questions
 
 
@@ -104,7 +114,7 @@ def create_challenge(step):
     return {
         "challenge": _serializer().dumps([step.pathway_topic_id, nonce, _version(material)]),
         "passing_percent": 80,
-        "questions": [question for question, _ in build_questions(material, nonce)],
+        "questions": [question for question, _, _ in build_questions(material, nonce)],
     }
 
 
@@ -126,8 +136,14 @@ def grade_attempt(step, submission):
             or any(type(value) is not int or value not in range(1, 5) for value in answers)):
         raise APIError(400, "Choose one answer for each of the 15 questions.")
     questions = build_questions(material, nonce)
-    correct = sum(answer == key for answer, (_, key) in zip(answers, questions))
-    db.session.add(QuizAttempt(challenge_id=nonce, pathway_topic_id=step.pathway_topic_id, correct_answers=correct))
+    missed = [concepts for answer, (_, key, concepts) in zip(answers, questions) if answer != key]
+    correct = QUESTION_COUNT - len(missed)
+    focus = None
+    if correct < PASS_MARK:
+        counts = Counter(concept for concepts in missed for concept in concepts)
+        focus = sorted(counts, key=lambda concept: (-counts[concept], concept))[:3]
+    db.session.add(QuizAttempt(challenge_id=nonce, pathway_topic_id=step.pathway_topic_id,
+                               correct_answers=correct, review_focus=focus))
     try:
         db.session.flush()
     except IntegrityError as error:

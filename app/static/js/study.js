@@ -1,6 +1,8 @@
 import { api } from "./api.js";
+import { compassView } from "./compass.js";
 import { modulesFor, stepBooks } from "./courses.js";
 import { quizView } from "./quiz.js";
+import { revisionView } from "./revision.js";
 import { badge, bookCard, dateLabel, empty, esc, field, heading, icon, linkTo, option, progress, sectionHeading } from "./ui.js";
 
 function recommendationUrl(topicId) {
@@ -69,6 +71,10 @@ function stepView(step, verified) {
   const label = { available: "Available", completed: "Completed", locked: "Locked" }[step.state] || "Locked";
   const stateTone = step.state === "available" ? "" : step.state === "completed" ? "score" : "neutral";
   const stateIcon = step.state === "completed" ? "check" : step.state === "locked" ? "lock" : "";
+  const quizControls = step.quiz_available
+    ? `${linkTo(`/pathways/quiz/${id}`, "Take topic quiz", "arrow", "button primary compact")}
+      <span class="small muted">12 of 15 to pass</span>`
+    : '<p class="small muted">Quiz material is being prepared.</p>';
   return `<li class="step ${esc(step.state)}">
     <span class="avatar number">${step.state === "completed" ? icon("check", true) : esc(step.sequence_no)}</span>
     <div><h3>${esc(step.name)}</h3>
@@ -83,9 +89,10 @@ function stepView(step, verified) {
       </div>
       ${verified || step.books?.length ? stepBooks(step.books, "Related catalogue books") : ""}
     </div>
-    ${step.state === "available" ? `<div class="step-assessment">
-      ${step.quiz_available ? `${linkTo(`/pathways/quiz/${id}`, "Take topic quiz", "arrow", "button primary compact")}
-        <span class="small muted">12 of 15 to pass</span>` : '<p class="small muted">Quiz material is being prepared.</p>'}
+    ${step.state !== "locked" ? `<div class="step-assessment">
+      ${step.state === "available" ? `${quizControls}
+        ${linkTo(`/pathways/compass/${id}`, "Study Compass", "path", "button secondary compact")}` : ""}
+      ${linkTo(`/pathways/revision/${id}`, "Last-hour revision", "clock", "button secondary compact")}
     </div>` : ""}
   </li>`;
 }
@@ -93,13 +100,16 @@ function stepView(step, verified) {
 async function pathway(ctx) {
   const { pathway: item } = await api(`/pathways/${ctx.params[0]}`);
   const modules = modulesFor(item.steps);
+  const revisionStep = item.steps.find(step => step.state === "available")
+    ?? item.steps.findLast(step => step.state === "completed");
   const percent = Math.min(100, Math.max(0, Number(item.progress_percent) || 0));
   ctx.render(`<div class="back-link">${linkTo("/pathways", "Study pathways", "back")}</div>
     <section class="course-hero pathway-hero"><div>
       <h1>${esc(item.name)}</h1><p>${esc(item.description || item.target_goal)}</p>
       <div class="tags">${badge(`${item.total_steps} topics`, "neutral", "path")}
       ${item.estimated_hours ? badge(`${item.estimated_hours} hours`, "neutral", "clock") : ""}
-      ${linkTo(`/pathways/${item.pathway_id}/verify`, "Verify progress", "shield", "button light")}</div>
+      ${linkTo(`/pathways/${item.pathway_id}/verify`, "Verify progress", "shield", "button light")}
+      ${revisionStep ? linkTo(`/pathways/revision/${revisionStep.pathway_topic_id}`, "Last-hour revision", "clock", "button light") : ""}</div>
     </div><aside class="pathway-progress">
       <div class="progress-ring" style="--progress: ${percent}%"><strong>${percent}%</strong></div>
       <div><h2>Study progress</h2><p>${item.completed_steps} of ${item.total_steps} steps complete</p></div>
@@ -147,6 +157,8 @@ export async function studyView(path, ctx) {
   else if (path === "/pathways") await pathways(ctx);
   else if (path === "/pathways/new") ctx.go("/courses", true);
   else if (path.startsWith("/pathways/quiz/")) await quizView(ctx);
+  else if (path.startsWith("/pathways/compass/")) await compassView(ctx);
+  else if (path.startsWith("/pathways/revision/")) await revisionView(ctx);
   else if (path.endsWith("/verify")) await verification(ctx);
   else await pathway(ctx);
 }

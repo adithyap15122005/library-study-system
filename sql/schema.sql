@@ -264,3 +264,21 @@ CREATE TABLE quiz_attempt (
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 
 CREATE INDEX ix_quiz_attempt_step ON quiz_attempt (pathway_topic_id, attempted_at);
+
+ALTER TABLE quiz_attempt ADD COLUMN review_focus JSON;
+
+CREATE TABLE revision_recall (
+    user_id INTEGER NOT NULL,
+    topic_id INTEGER NOT NULL,
+    card_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    rating VARCHAR(8) NOT NULL,
+    reviewed_at DATETIME(6) NOT NULL,
+    CONSTRAINT pk_revision_recall PRIMARY KEY (user_id, topic_id, card_key),
+    CONSTRAINT fk_revision_recall_user_id_users
+        FOREIGN KEY (user_id) REFERENCES users (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_revision_recall_topic_id_topics
+        FOREIGN KEY (topic_id) REFERENCES topics (topic_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_revision_recall_rating CHECK (rating IN ('again', 'known'))
+) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+
+CREATE INDEX ix_revision_recall_topic ON revision_recall (topic_id);

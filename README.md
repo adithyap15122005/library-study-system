@@ -6,6 +6,16 @@
 
 A library needs consistent stock counts during simultaneous checkouts. Students also need a way to discover useful books and work through connected subjects in order. Folio addresses these needs with transactional borrowing, personalized book rankings, prerequisite-aware learning plans, and a verifiable history of topic completions. An administrator can maintain the catalog and inventory, manage the topic graph, and inspect database-backed reports.
 
+## Study Compass
+
+Open an unlocked topic under **My study pathways** and select **Study Compass**. Choose a 15-, 30-, or 45-minute session. After a failed quiz, the plan uses up to three review concepts from that attempt. It checks the student's active loans first and then looks for in-stock titles linked to the topic.
+
+Use **Preview without this book** to see the next usable title or a plan based on class notes. The preview leaves the catalog and loan records untouched. **Refresh availability** checks the current inventory again.
+
+### Last-hour revision
+
+Open **Last-hour revision** from Study Compass or from any unlocked or completed pathway topic. The timer divides the hour into poster review, recall cards, practice, and a final explanation. The poster covers the topic overview, concepts and their applications, a worked or guided practice exercise, and a recall checklist. Cards associated with missed quiz concepts appear earlier in the deck. **Review again** puts a card back in the current queue, and recall ratings are saved to the student account. **Print revision cards** and **Print poster** open layouts ready to print or save as PDF. The page also includes a Hindi motivation music picker and a rotating set of attributed quotes.
+
 ## Requirements
 
 - A development laptop with a dual-core processor and approximately 4 GB of RAM.
@@ -137,7 +147,7 @@ erDiagram
 | `study_pathway` | `pathway_id` | User FK, optional course FK, unique `(user_id, course_id)`, unique `(pathway_id, user_id)` | `name`, `description`, `target_goal`, `created_at`, `status` |
 | `pathway_topic` | `pathway_topic_id` | Pathway and topic FKs, unique `(pathway_id, topic_id)`, `(pathway_id, sequence_no)`, `(pathway_id, pathway_topic_id)` | `sequence_no`, `is_completed`, `completed_at`, generated `module` and `estimated_hours` snapshots |
 | `progress_ledger` | `ledger_id` | `user_id` → `users`, `(pathway_id, user_id)` → `study_pathway`, `(pathway_id, pathway_topic_id)` → `pathway_topic`, unique `pathway_topic_id` | `event_type`, `event_time`, `previous_hash`, `entry_hash`, `hash_version` |
-| `quiz_attempt` | `challenge_id` | `pathway_topic_id` → `pathway_topic` | `correct_answers`, `attempted_at` |
+| `quiz_attempt` | `challenge_id` | `pathway_topic_id` → `pathway_topic` | `correct_answers`, `attempted_at`, `review_focus` for failed attempts |
 
 Independent entities and junction tables keep most data in third normal form. Interests are a JSON list of user-selected keywords. `available_copies` is controlled derived data equal to `total_copies` minus currently issued copies. Issue and return operations lock the book row before changing a loan and stock together. The issue operation permits one active checkout per student and book to prevent duplicate submissions. Inventory edits use the same book lock and reject totals below current issues. InnoDB commits both changes or rolls both back. `overdue` is computed from an active loan's due date. All database timestamps represent UTC.
 
@@ -205,6 +215,8 @@ The trust model is a centralized, append-only audit history through the applicat
 | Pathways | `POST /api/pathways/from-course`, `GET /api/pathways/me`, `GET /api/pathways/{pathway_id}`, `GET /api/pathways/{pathway_id}/topics`. The legacy `POST /api/pathways` remains available to existing clients. |
 | Completion and verification | `POST /api/pathway-topics/{pathway_topic_id}/complete`, `GET /api/pathways/{pathway_id}/ledger`, `GET /api/pathways/{pathway_id}/ledger/verify` |
 | Topic quiz | `GET /api/pathway-topics/{pathway_topic_id}/quiz`. Submit its challenge and 15 answers to the completion endpoint. |
+| Study Compass | `GET /api/pathway-topics/{pathway_topic_id}/compass`. Returns the latest quiz review focus and up to two usable titles for the student's unlocked topic. |
+| Last-hour revision | `GET /api/pathway-topics/{pathway_topic_id}/revision`. Use `PUT /api/pathway-topics/{pathway_topic_id}/revision/{card_key}` to save a student's recall rating. |
 | Admin catalog | `POST /api/admin/books`, `PUT /api/admin/books/{book_id}`, `PUT /api/admin/books/{book_id}/inventory`, `PUT /api/admin/books/{book_id}/topics` |
 | Admin topics | `POST /api/admin/topics`, `PUT /api/admin/topics/{topic_id}`, `POST /api/admin/prerequisites`, `DELETE /api/admin/prerequisites/{prerequisite_id}/{dependent_id}` |
 | Admin reports | `GET /api/admin/stats`, `GET /api/admin/borrows` |

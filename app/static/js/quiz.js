@@ -24,7 +24,9 @@ function resultView(ctx, topic, back, stepId, grade, pathway) {
         : `You need ${remaining} more correct ${remaining === 1 ? "answer" : "answers"} to unlock the next step.`}</p>
       <div class="actions">${grade.passed
         ? linkTo(back, "Continue pathway", "arrow", "button primary")
-        : '<button type="button" class="button primary" data-action="retry-quiz">Try a new attempt</button>'}
+        : linkTo(`/pathways/compass/${stepId}`, "Review with Study Compass", "path", "button primary")}
+        ${linkTo(`/pathways/revision/${stepId}`, "Revision cards", "clock", "button secondary")}
+        ${grade.passed ? "" : '<button type="button" class="button secondary" data-action="retry-quiz">Try again</button>'}
         ${grade.passed ? "" : linkTo(back, "Review topic", "back", "button secondary")}</div>
     </section>`);
   ctx.actions("retry-quiz", async () => ctx.go(`/pathways/quiz/${stepId}`, true));

@@ -13,6 +13,8 @@ from app.services.pathway_service import assert_pathway_owner, create_pathway, e
 from app.services.quiz_service import create_challenge, grade_attempt, material_for
 from app.services.prerequisite_service import add_prerequisite, prerequisite_graph, remove_prerequisite
 from app.services.recommendation_service import MODEL_TYPE, generate_recommendations, rank_recommendations, rank_topic_books
+from app.services.revision_service import rate_card, revision_data
+from app.services.study_compass import build_compass
 
 learning = Blueprint("learning", __name__, url_prefix="/api")
 
@@ -214,6 +216,29 @@ def pathway_step_complete(step_id):
 def pathway_quiz(step_id):
     pathway, step, _ = eligible_step(g.user.user_id, integer(step_id, "Pathway step ID"))
     return {**create_challenge(step), "topic": step.topic.name, "pathway_id": pathway.pathway_id}
+
+
+@learning.get("/pathway-topics/<int:step_id>/compass")
+@require_user("student")
+def pathway_compass(step_id):
+    pathway, step, _ = eligible_step(g.user.user_id, integer(step_id, "Pathway step ID"))
+    return build_compass(pathway, step)
+
+
+@learning.get("/pathway-topics/<int:step_id>/revision")
+@require_user("student")
+def pathway_revision(step_id):
+    pathway, step, _ = eligible_step(g.user.user_id, integer(step_id, "Pathway step ID"), allow_completed=True)
+    return revision_data(pathway, step)
+
+
+@learning.put("/pathway-topics/<int:step_id>/revision/<string:card_key>")
+@require_user("student")
+def pathway_revision_rate(step_id, card_key):
+    _, step, _ = eligible_step(g.user.user_id, integer(step_id, "Pathway step ID"), allow_completed=True)
+    result = rate_card(g.user.user_id, step, card_key, payload().get("rating"))
+    db.session.commit()
+    return result
 
 
 @learning.get("/pathways/<int:pathway_id>/ledger")

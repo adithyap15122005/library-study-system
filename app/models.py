@@ -251,6 +251,22 @@ class QuizAttempt(db.Model):
     pathway_topic_id = db.Column(db.Integer, foreign_key("pathway_topic.pathway_topic_id"), nullable=False)
     attempted_at = db.Column(DATETIME(fsp=6), nullable=False, default=utcnow)
     correct_answers = db.Column(db.Integer, nullable=False)
+    review_focus = db.Column(db.JSON(none_as_null=True))
+
+
+class RevisionRecall(db.Model):
+    __tablename__ = "revision_recall"
+    __table_args__ = (
+        db.CheckConstraint("rating IN ('again', 'known')", name="rating"),
+        db.Index("ix_revision_recall_topic", "topic_id"),
+        INNODB,
+    )
+
+    user_id = db.Column(db.Integer, foreign_key("users.user_id"), primary_key=True)
+    topic_id = db.Column(db.Integer, foreign_key("topics.topic_id"), primary_key=True)
+    card_key = db.Column(CHAR(64, charset="ascii", collation="ascii_bin"), primary_key=True)
+    rating = db.Column(db.String(8), nullable=False)
+    reviewed_at = db.Column(DATETIME(fsp=6), nullable=False)
 
 
 class ProgressLedger(db.Model):

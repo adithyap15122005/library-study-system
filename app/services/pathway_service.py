@@ -63,7 +63,7 @@ def missing_steps(step, steps, graph):
     return list(dict.fromkeys(earlier + prerequisites))
 
 
-def eligible_step(user_id, pathway_topic_id, *, lock=False):
+def eligible_step(user_id, pathway_topic_id, *, lock=False, allow_completed=False):
     if lock:
         lock_topics()
     pathway_id = db.session.scalar(
@@ -91,6 +91,8 @@ def eligible_step(user_id, pathway_topic_id, *, lock=False):
     steps = list(db.session.scalars(statement))
     step = next(candidate for candidate in steps if candidate.pathway_topic_id == pathway_topic_id)
     if step.is_completed:
+        if allow_completed:
+            return pathway, step, steps
         raise APIError(409, "This pathway step is already complete.")
 
     blocked_by = missing_steps(step, steps, prerequisite_graph(current=lock))
