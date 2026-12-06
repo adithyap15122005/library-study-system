@@ -21,6 +21,9 @@
 .revision-music { display: grid; gap: 12px; }
 .revision-music-heading { display: flex; align-items: center; gap: 12px; }
 .revision-player { display: block; width: 100%; height: 152px; border: 0; border-radius: 9px; }
+.revision-quote-controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.revision-quote-controls .field { flex: 1 1 150px; }
+.revision-quote-controls .button { min-height: 42px; }
 .revision-quote { margin: 0; padding: 12px 15px; border-left: 3px solid var(--saffron); border-radius: 0 8px 8px 0; background: var(--saffron-wash); }
 .revision-quote blockquote { margin: 0; font: 500 1.21rem/1.3 var(--display); }
 .revision-quote figcaption { margin-top: 7px; color: var(--muted); font-size: .82rem; }

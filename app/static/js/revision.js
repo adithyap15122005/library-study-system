@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { motivationQuotes } from "./motivation-quotes.js";
 import { esc, field, heading, icon, linkTo, option } from "./ui.js";
 
 const phases = [
@@ -10,21 +11,18 @@ const phases = [
 const sessionSeconds = phases.reduce((total, phase) => total + phase.minutes * 60, 0);
 const spotifyTracks = "https://open.spotify.com/embed/track/";
 const motivationTracks = [
-  { id: "0d54B7VI12WOMK8AoIWllf", title: "Aashayein", film: "Iqbal" },
-  { id: "3FHl1QYu76zguwjqhqcglX", title: "Kar Har Maidaan Fateh", film: "Sanju" },
-  { id: "2OcxNMOZ48Li80BC4kDkHU", title: "Shaabaashiyaan", film: "Mission Mangal" },
-  { id: "7G8l3xa2mdujMR6MfI7DrW", title: "Zinda", film: "Bhaag Milkha Bhaag" },
-  { id: "7GjfRKsWOScFTXoX8s0Ln4", title: "Challa", film: "Uri: The Surgical Strike" },
-];
-const quotes = [
-  { text: "There are no shortcuts to success, as they say. So, keep the grind, keep at it, and put in the hard work.",
-    name: "Neeraj Chopra", role: "Olympic javelin champion", source: "https://worldathletics.org/personal-best/performance/neeraj-chopra-top-javelin-tips-advice" },
-  { text: "Don’t be a know-it-all, be a learn-it-all.", name: "Satya Nadella", role: "Microsoft CEO",
-    source: "https://news.microsoft.com/europe/2019/04/24/calling-all-startups-sign-up-for-microsofts-free-workshops-webinars/" },
-  { text: "Effortless is a myth.", name: "Roger Federer", role: "Tennis champion",
-    source: "https://home.dartmouth.edu/news/2024/06/2024-commencement-address-roger-federer" },
-  { text: "The only way to do great work is to love what you do.", name: "Steve Jobs", role: "Former Apple CEO",
-    source: "https://news.stanford.edu/stories/2005/06/youve-got-find-love-jobs-says" },
+  { id: "0d54B7VI12WOMK8AoIWllf", title: "Aashayein", credit: "Iqbal" },
+  { id: "3FHl1QYu76zguwjqhqcglX", title: "Kar Har Maidaan Fateh", credit: "Sanju" },
+  { id: "2OcxNMOZ48Li80BC4kDkHU", title: "Shaabaashiyaan", credit: "Mission Mangal" },
+  { id: "7G8l3xa2mdujMR6MfI7DrW", title: "Zinda", credit: "Bhaag Milkha Bhaag" },
+  { id: "7GjfRKsWOScFTXoX8s0Ln4", title: "Challa", credit: "Uri: The Surgical Strike" },
+  { id: "1L3wQFwMM5SOsukSwOAazK", title: "Jigra", credit: "Uri: The Surgical Strike" },
+  { id: "0mOagLsrXw6ZhFDKj6KGru", title: "Yeh Hausle", credit: "83" },
+  { id: "5IpnD5kgMbIcFv5JBzPWfa", title: "Hall of Fame", credit: "The Script feat. will.i.am" },
+  { id: "7o1yzUVkQt2Gto5yYvzo2T", title: "Lakshya", credit: "Lakshya" },
+  { id: "2Pz5AvMnS76oo3UI1a8Vm7", title: "Jeetega Jeetega", credit: "83 · Film version" },
+  { id: "1w6XiTEJCIILDTV2wyP6fT", title: "Give Me Some Sunshine", credit: "3 Idiots" },
+  { id: "5Ry67OqwCxKbswCxcPHcg9", title: "Dangal", credit: "Dangal" },
 ];
 
 function sessionTimer(section, storageKey) {
@@ -199,13 +197,19 @@ function startDeck(ctx, container, data, endpoint) {
 
 function motivationView() {
   const first = motivationTracks[0];
+  const speakers = ["Athletes", "CEOs"].map(group => `<optgroup label="${group}">${motivationQuotes
+    .filter(quote => quote.group === group)
+    .map(quote => option(quote.name, quote.name, motivationQuotes[0].name)).join("")}</optgroup>`).join("");
   return `<section class="revision-music panel pad" aria-label="Motivation">
     <header class="revision-music-heading"><span class="icon-frame">${icon("music")}</span><div>
       <h2>Motivation break</h2></div></header>
-    ${field("Choose a song", `<select class="revision-track">${motivationTracks.map(track => option(track.id, `${track.title} · ${track.film}`, first.id)).join("")}</select>`)}
+    ${field("Choose a song", `<select class="revision-track">${motivationTracks.map(track => option(track.id, `${track.title} · ${track.credit}`, first.id)).join("")}</select>`)}
     <iframe class="revision-player" title="${esc(first.title)} audio player" src="${spotifyTracks}${first.id}" loading="lazy" allow="encrypted-media; picture-in-picture"></iframe>
+    <div class="revision-quote-controls">
+      ${field("Browse quotes", `<select class="revision-quote-speaker">${speakers}</select>`)}
+      <button type="button" class="button secondary compact" data-action="revision-quote">Next quote ${icon("arrow", true)}</button>
+    </div>
     <figure class="revision-quote" aria-live="polite"></figure>
-    <div><button type="button" class="button secondary compact" data-action="revision-quote">Next quote ${icon("arrow", true)}</button></div>
   </section>`;
 }
 
@@ -264,14 +268,22 @@ export async function revisionView(ctx) {
     player.src = spotifyTracks + track.id;
   });
   const figure = session.querySelector(".revision-quote");
+  const speaker = session.querySelector(".revision-quote-speaker");
   let quoteIndex = 0;
   function showQuote() {
-    const { text, name, role, source } = quotes[quoteIndex];
+    const { text, name, role, source } = motivationQuotes[quoteIndex];
+    speaker.value = name;
     figure.innerHTML = `<blockquote>“${esc(text)}”</blockquote><figcaption><strong>${esc(name)}</strong> · ${esc(role)}
-      <a href="${source}" target="_blank" rel="noopener noreferrer">Source</a></figcaption>`;
+      <a href="${esc(source)}" target="_blank" rel="noopener noreferrer">Source</a></figcaption>`;
   }
   ctx.actions("revision-quote", () => {
-    quoteIndex = (quoteIndex + 1) % quotes.length;
+    quoteIndex = (quoteIndex + 1) % motivationQuotes.length;
+    showQuote();
+  });
+  speaker.addEventListener("change", () => {
+    const selected = motivationQuotes.findIndex(quote => quote.name === speaker.value);
+    if (selected === -1) return;
+    quoteIndex = selected;
     showQuote();
   });
   showQuote();
