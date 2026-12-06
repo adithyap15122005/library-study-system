@@ -91,18 +91,35 @@ function workspaceFrame(path) {
 
 function landing() {
   document.title = "Folio · Your academic library";
-  publicFrame(`<section class="landing-hero">
-    <div class="landing-copy"><div class="eyebrow">RV College of Engineering</div>
-      <h1>A library for what’s next.</h1>
-      <p>Find the right books for your interests, borrow from the collection, and build a study pathway you can follow at your own pace.</p>
+  publicFrame(`<section class="landing-hero" data-depth-scene>
+    <div class="landing-copy"><div class="eyebrow"><span></span> RV College of Engineering</div>
+      <h1>The campus<br><em>reading room.</em></h1>
+      <p>Find a book you can borrow today, follow a study pathway, and put what you learn to the test.</p>
       <div class="actions">${linkTo("/register", "Get started", "arrow", "button light")}${linkTo("/login", "Sign in", "", "button on-dark")}</div>
     </div>
   </section>
+  <header class="landing-section-title"><h2>Explore Folio</h2></header>
   <section class="landing-features" aria-label="What you can do">
-    <article class="feature-card"><span class="icon-frame">${icon("library")}</span><h2>Explore the collection</h2><p>Search by book, author, or academic topic and borrow an available copy.</p></article>
-    <article class="feature-card"><span class="icon-frame amber">${icon("spark")}</span><h2>Find your next read</h2><p>Get book recommendations based on your interests and see what makes each one a match.</p></article>
-    <article class="feature-card"><span class="icon-frame blue">${icon("path")}</span><h2>Build a study pathway</h2><p>Learn topics in prerequisite order and verify your record of completed steps.</p></article>
+    <a class="feature-card feature-library" href="/catalog"><span class="icon-frame">${icon("library")}</span><h2>Browse the shelves</h2><p>Search by title, author, or subject and see what’s available to borrow.</p><span class="feature-arrow">${icon("arrow")}</span></a>
+    <a class="feature-card feature-picks" href="/recommendations"><span class="icon-frame">${icon("spark")}</span><h2>Find your next read</h2><p>Discover books for the subjects and topics you study.</p><span class="feature-arrow">${icon("arrow")}</span></a>
+    <a class="feature-card feature-courses" href="/courses"><span class="icon-frame">${icon("path")}</span><h2>Follow a study pathway</h2><p>Work through a course in order and unlock each topic by passing the quiz.</p><span class="feature-arrow">${icon("arrow")}</span></a>
   </section>`);
+  enableDepth();
+}
+
+function enableDepth() {
+  if (!matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
+  for (const scene of app.querySelectorAll("[data-depth-scene]")) {
+    scene.addEventListener("pointermove", event => {
+      const bounds = scene.getBoundingClientRect();
+      scene.style.setProperty("--depth-x", `${((event.clientX - bounds.left) / bounds.width - .5) * 13}px`);
+      scene.style.setProperty("--depth-y", `${((event.clientY - bounds.top) / bounds.height - .5) * 10}px`);
+    }, { passive: true });
+    scene.addEventListener("pointerleave", () => {
+      scene.style.removeProperty("--depth-x");
+      scene.style.removeProperty("--depth-y");
+    });
+  }
 }
 
 function loginRedirect() {
@@ -156,7 +173,7 @@ async function dashboard(ctx) {
     name => catalogue.courses.find(course => course.name === name),
   ).filter(Boolean);
   ctx.render(`${heading(`Welcome, ${firstName}`, "Here’s what’s happening in your library and study pathways.")}
-    <section class="dash-hero"><div><span class="eyebrow">Your library</span><h2>What will you learn next?</h2><p>Find a book for your next topic or pick up an active study pathway.</p>
+    <section class="dash-hero" data-depth-scene><div><span class="eyebrow">Your library</span><h2>What will you learn next?</h2><p>Find a book for your next topic or pick up an active study pathway.</p>
       <div class="actions">${linkTo("/courses", "Explore courses", "arrow", "button light")}${linkTo("/catalog", "Browse real books", "", "button on-dark")}</div>
     </div></section>
     <section class="stats" aria-label="Library and study activity">
@@ -227,7 +244,10 @@ function context(id, params = []) {
   return {
     user, params, query: new URLSearchParams(location.search),
     render(markup) {
-      if (id === viewId) document.querySelector("#main").innerHTML = markup;
+      if (id === viewId) {
+        document.querySelector("#main").innerHTML = markup;
+        enableDepth();
+      }
     },
     form(target, callback) {
       if (id !== viewId) return;

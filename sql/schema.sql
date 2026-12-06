@@ -249,3 +249,18 @@ ALTER TABLE pathway_topic ADD COLUMN module VARCHAR(100);
 ALTER TABLE pathway_topic ADD COLUMN estimated_hours INTEGER;
 
 ALTER TABLE book_topic ADD COLUMN is_featured BOOL NOT NULL DEFAULT 0;
+
+ALTER TABLE topics ADD COLUMN quiz_material JSON;
+
+CREATE TABLE quiz_attempt (
+    challenge_id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    pathway_topic_id INTEGER NOT NULL,
+    attempted_at DATETIME(6) NOT NULL,
+    correct_answers INTEGER NOT NULL,
+    CONSTRAINT pk_quiz_attempt PRIMARY KEY (challenge_id),
+    CONSTRAINT fk_quiz_attempt_pathway_topic_id_pathway_topic
+        FOREIGN KEY (pathway_topic_id) REFERENCES pathway_topic (pathway_topic_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT ck_quiz_attempt_correct_range CHECK (correct_answers BETWEEN 0 AND 15)
+) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+
+CREATE INDEX ix_quiz_attempt_step ON quiz_attempt (pathway_topic_id, attempted_at);

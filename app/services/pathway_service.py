@@ -63,35 +63,37 @@ def missing_steps(step, steps, graph):
     return list(dict.fromkeys(earlier + prerequisites))
 
 
-def complete_step(user_id, pathway_topic_id):
-    lock_topics()
+def eligible_step(user_id, pathway_topic_id, *, lock=False):
+    if lock:
+        lock_topics()
     pathway_id = db.session.scalar(
         db.select(PathwayTopic.pathway_id).where(PathwayTopic.pathway_topic_id == pathway_topic_id)
     )
     if pathway_id is None:
         raise APIError(404, "This pathway step was not found.")
 
-    pathway = db.session.scalar(
+    pathway_query = (
         db.select(StudyPathway)
         .where(StudyPathway.pathway_id == pathway_id)
         .options(lazyload(StudyPathway.steps))
-        .with_for_update()
-        .execution_options(populate_existing=True)
     )
+    if lock:
+        pathway_query = pathway_query.with_for_update().execution_options(populate_existing=True)
+    pathway = db.session.scalar(pathway_query)
     assert_pathway_owner(pathway, user_id)
     statement = (
         db.select(PathwayTopic)
         .where(PathwayTopic.pathway_id == pathway_id)
         .order_by(PathwayTopic.sequence_no)
-        .with_for_update()
-        .execution_options(populate_existing=True)
     )
+    if lock:
+        statement = statement.with_for_update().execution_options(populate_existing=True)
     steps = list(db.session.scalars(statement))
     step = next(candidate for candidate in steps if candidate.pathway_topic_id == pathway_topic_id)
     if step.is_completed:
         raise APIError(409, "This pathway step is already complete.")
 
-    blocked_by = missing_steps(step, steps, prerequisite_graph(current=True))
+    blocked_by = missing_steps(step, steps, prerequisite_graph(current=lock))
     if blocked_by:
         names = {
             topic_id: name
@@ -103,7 +105,11 @@ def complete_step(user_id, pathway_topic_id):
         labels = ", ".join(topic["name"] for topic in blocked)
         raise APIError(409, f"Complete {labels} first.", {"blocked_by": blocked})
 
-    entries = ledger_service.read_entries(pathway_id, current=True)
+    return pathway, step, steps
+
+
+def record_completion(pathway, step, steps):
+    entries = ledger_service.read_entries(pathway.pathway_id, current=True)
     verification = ledger_service.verify_chain(pathway, steps, entries)
     if not verification["valid"]:
         raise APIError(409, "Progress verification failed. Resolve the ledger error before continuing.", verification)

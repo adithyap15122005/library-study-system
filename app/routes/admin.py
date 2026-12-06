@@ -11,6 +11,7 @@ from app.routes.books import rated_books
 from app.routes.borrowing import borrowing_query
 from app.serializers import borrow_data, topic_data
 from app.services.borrowing_service import lock_book, set_inventory
+from app.services.quiz_service import parse_material
 
 
 admin = Blueprint("admin", __name__, url_prefix="/api/admin")
@@ -107,6 +108,18 @@ def set_topic_fields(topic):
     topic.difficulty_level = string(data.get("difficulty_level"), "Difficulty", 30)
     if topic.difficulty_level not in {"Beginner", "Intermediate", "Advanced"}:
         raise APIError(400, "Choose Beginner, Intermediate, or Advanced.")
+    if "quiz_material" in data:
+        content = string(data["quiz_material"], "Assessment material", 7500, required=False)
+        topic.quiz_material = parse_material(content) if content else None
+
+
+@admin.get("/topics/<int:topic_id>/quiz-material")
+@require_user("admin")
+def get_quiz_material(topic_id):
+    topic = db.session.get(Topic, integer(topic_id, "Topic ID"))
+    if topic is None:
+        raise APIError(404, "This topic could not be found.")
+    return {"quiz_material": "\n".join(" | ".join(row) for row in (topic.quiz_material or []))}
 
 
 @admin.post("/topics")

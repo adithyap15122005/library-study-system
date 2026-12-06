@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { modulesFor, stepBooks } from "./courses.js";
+import { quizView } from "./quiz.js";
 import { badge, bookCard, dateLabel, empty, esc, field, heading, icon, linkTo, option, progress, sectionHeading } from "./ui.js";
 
 function recommendationUrl(topicId) {
@@ -27,7 +28,9 @@ async function recommendations(ctx) {
       </form>
     </section>
     <section class="section">
-      ${sectionHeading(chosen ? `Books for ${chosen.name}` : "Your latest picks", items.length ? `Generated ${dateLabel(items[0].generated_at, true)}` : "")}
+      ${sectionHeading(chosen ? `Books for ${chosen.name}` : "Your latest picks", data.in_stock_replacements
+        ? "In-stock alternatives have replaced unavailable recommendations."
+        : items.length ? "Available matches appear first." : "")}
       ${items.length ? `<div class="book-grid">${items.map(item => bookCard(item.book, item)).join("")}</div>` : empty("No recommendations yet", "Choose a focus and generate a set of recommendations.", "", "spark")}
     </section>`);
   const select = document.querySelector("#recommend-form select");
@@ -80,7 +83,10 @@ function stepView(step, verified) {
       </div>
       ${verified || step.books?.length ? stepBooks(step.books, "Related catalogue books") : ""}
     </div>
-    ${step.state === "available" ? `<div class="actions"><button type="button" class="button primary compact" data-action="complete-step" data-id="${id}">${icon("check", true)} Mark complete</button></div>` : ""}
+    ${step.state === "available" ? `<div class="step-assessment">
+      ${step.quiz_available ? `${linkTo(`/pathways/quiz/${id}`, "Take topic quiz", "arrow", "button primary compact")}
+        <span class="small muted">12 of 15 to pass</span>` : '<p class="small muted">Quiz material is being prepared.</p>'}
+    </div>` : ""}
   </li>`;
 }
 
@@ -105,11 +111,6 @@ async function pathway(ctx) {
       <span class="small muted">${module.steps.filter(step => step.is_completed).length} / ${module.steps.length} complete</span></summary>
       <ol class="steps">${module.steps.map(step => stepView(step, item.course_id != null)).join("")}</ol>
     </details>`).join("")}</section>`);
-  ctx.actions("complete-step", async ({ id }) => {
-    await api(`/pathway-topics/${Number(id)}/complete`, { method: "POST" });
-    ctx.notice("Step completed and recorded in the progress ledger.");
-    ctx.refresh();
-  });
 }
 
 function hashCell(hash) {
@@ -145,6 +146,7 @@ export async function studyView(path, ctx) {
   if (path === "/recommendations") await recommendations(ctx);
   else if (path === "/pathways") await pathways(ctx);
   else if (path === "/pathways/new") ctx.go("/courses", true);
+  else if (path.startsWith("/pathways/quiz/")) await quizView(ctx);
   else if (path.endsWith("/verify")) await verification(ctx);
   else await pathway(ctx);
 }

@@ -117,6 +117,7 @@ erDiagram
     users ||--o{ progress_ledger : completes
     study_pathway ||--o{ progress_ledger : records
     pathway_topic ||--o| progress_ledger : signs
+    pathway_topic ||--o{ quiz_attempt : assesses
 ```
 
 ### Relational mapping
@@ -136,6 +137,7 @@ erDiagram
 | `study_pathway` | `pathway_id` | User FK, optional course FK, unique `(user_id, course_id)`, unique `(pathway_id, user_id)` | `name`, `description`, `target_goal`, `created_at`, `status` |
 | `pathway_topic` | `pathway_topic_id` | Pathway and topic FKs, unique `(pathway_id, topic_id)`, `(pathway_id, sequence_no)`, `(pathway_id, pathway_topic_id)` | `sequence_no`, `is_completed`, `completed_at`, generated `module` and `estimated_hours` snapshots |
 | `progress_ledger` | `ledger_id` | `user_id` → `users`, `(pathway_id, user_id)` → `study_pathway`, `(pathway_id, pathway_topic_id)` → `pathway_topic`, unique `pathway_topic_id` | `event_type`, `event_time`, `previous_hash`, `entry_hash`, `hash_version` |
+| `quiz_attempt` | `challenge_id` | `pathway_topic_id` → `pathway_topic` | `correct_answers`, `attempted_at` |
 
 Independent entities and junction tables keep most data in third normal form. Interests are a JSON list of user-selected keywords. `available_copies` is controlled derived data equal to `total_copies` minus currently issued copies. Issue and return operations lock the book row before changing a loan and stock together. The issue operation permits one active checkout per student and book to prevent duplicate submissions. Inventory edits use the same book lock and reject totals below current issues. InnoDB commits both changes or rolls both back. `overdue` is computed from an active loan's due date. All database timestamps represent UTC.
 
@@ -171,6 +173,12 @@ Prerequisite edges point from required topic to dependent topic. A course previe
 
 The reading list considers verified editions with an actual topic association. Curated matches lead each reading list, and the existing TF-IDF scorer ranks remaining matches using topic metadata, catalogue text, and availability. A topic without a suitable verified association shows an empty reading state. Completion still checks student ownership, direct prerequisites, and every earlier step before signing progress.
 
+### Topic assessments
+
+Each of the 138 bundled topics includes five learning concepts with definitions and practical examples. A topic quiz uses these to present five easy, five medium, and five tough multiple-choice questions. The server shuffles choices, signs a short-lived challenge for that step, and grades the submitted answers. A score of at least 12 out of 15 completes the step and records its ledger event in the same transaction. Students can retry with a new challenge. Previously completed steps retain their recorded progress.
+
+Administrators can add material for a custom topic from the topic editor using five lines in the format `Concept | Definition | Practical example`. The completion endpoint also checks pathway ownership and prerequisites, so a client cannot advance a step by omitting the quiz.
+
 ### Hash-linked progress
 
 Each `COMPLETE` event and its pathway step update commit together. The first event's previous hash is 64 zeroes. Later events link to the preceding entry in that pathway. `hmac-sha256-v1` signs compact JSON with sorted keys containing `user_id`, `pathway_id`, `pathway_topic_id`, `event_type`, `event_time`, `previous_hash`, and `hash_version`. The UTC timestamp has six fractional digits and a `Z` suffix. The secret lives outside MySQL.
@@ -196,6 +204,7 @@ The trust model is a centralized, append-only audit history through the applicat
 | Curriculum administration | `POST /api/admin/courses`, `PUT /api/admin/courses/{course_id}` |
 | Pathways | `POST /api/pathways/from-course`, `GET /api/pathways/me`, `GET /api/pathways/{pathway_id}`, `GET /api/pathways/{pathway_id}/topics`. The legacy `POST /api/pathways` remains available to existing clients. |
 | Completion and verification | `POST /api/pathway-topics/{pathway_topic_id}/complete`, `GET /api/pathways/{pathway_id}/ledger`, `GET /api/pathways/{pathway_id}/ledger/verify` |
+| Topic quiz | `GET /api/pathway-topics/{pathway_topic_id}/quiz`. Submit its challenge and 15 answers to the completion endpoint. |
 | Admin catalog | `POST /api/admin/books`, `PUT /api/admin/books/{book_id}`, `PUT /api/admin/books/{book_id}/inventory`, `PUT /api/admin/books/{book_id}/topics` |
 | Admin topics | `POST /api/admin/topics`, `PUT /api/admin/topics/{topic_id}`, `POST /api/admin/prerequisites`, `DELETE /api/admin/prerequisites/{prerequisite_id}/{dependent_id}` |
 | Admin reports | `GET /api/admin/stats`, `GET /api/admin/borrows` |
@@ -218,7 +227,7 @@ Ensure `TEST_DATABASE_URL` points to the separate disposable MySQL schema create
 
 1. Sign in as Maya or register. Open **Explore courses → Machine Learning → Preview pathway**.
 2. Select **Create my pathway**. The generated pathway starts with 24 topics, five modules, 52 estimated hours, and 0% completion. Linear Algebra includes *Mathematics for Machine Learning*, Linear Regression includes *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*, and Production Systems includes *Designing Machine Learning Systems*.
-3. Complete the first available topic and open **Verify progress**. Inspect the signed event and verify that repeating course generation reopens the same pathway.
+3. Open the first available topic’s quiz and answer at least 12 questions correctly. Open **Verify progress** to inspect the signed event and confirm that repeating course generation reopens the same pathway.
 4. In an admin session, confirm one physical copy of a published edition. Borrow and return it in a student session and inspect the stock count and loan history.
 
 [Course selection](docs/screenshots/course-selection.png) · [Generated Machine Learning pathway](docs/screenshots/generated-machine-learning-pathway.png)

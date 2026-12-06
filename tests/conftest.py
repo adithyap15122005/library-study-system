@@ -9,11 +9,27 @@ from sqlalchemy.engine import make_url
 from app import create_app
 from app.extensions import db
 from app.models import Book, Topic, User, topic_prerequisite
+from app.services.quiz_service import ALIASES, BANK, _serializer, build_questions
 from app.passwords import hash_password
 
 
 ROOT = Path(__file__).resolve().parents[1]
 TEST_PASSWORD = "Folio-test-password!"
+
+
+def quiz_submission(client, step_id, correct=15):
+    response = client.get(f"/api/pathway-topics/{step_id}/quiz")
+    if response.status_code != 200:
+        return {}
+    quiz = response.get_json()
+    with client.application.app_context():
+        _, nonce, _ = _serializer().loads(quiz["challenge"])
+        material = BANK[ALIASES.get(quiz["topic"], quiz["topic"])]
+        key = [answer for _, answer in build_questions(material, nonce)]
+    return {
+        "challenge": quiz["challenge"],
+        "answers": [answer if i < correct else answer % 4 + 1 for i, answer in enumerate(key)],
+    }
 
 
 @pytest.fixture(scope="session")

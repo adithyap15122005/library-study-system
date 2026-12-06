@@ -149,7 +149,8 @@ def test_state_survives_new_app_instance(app, demo, sign_in, change):
     pathway = created.get_json()["pathway"]
     steps = original.get(f"/api/pathways/{pathway['pathway_id']}/topics").get_json()["steps"]
     step_id = steps[0]["pathway_topic_id"]
-    assert change(original, "POST", f"/api/pathway-topics/{step_id}/complete").status_code == 200
+    from conftest import quiz_submission
+    assert change(original, "POST", f"/api/pathway-topics/{step_id}/complete", quiz_submission(original, step_id)).status_code == 200
     assert change(original, "POST", "/api/auth/logout").status_code == 200
     fresh_app = create_app({key: app.config[key] for key in (
         "TESTING", "SECRET_KEY", "LEDGER_SECRET", "SQLALCHEMY_DATABASE_URI", "SESSION_COOKIE_SECURE",

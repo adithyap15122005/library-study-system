@@ -1,0 +1,965 @@
+Python Basics
+List | An ordered mutable collection | Keep scores in arrival order and replace one incorrect score.
+Dictionary | A mapping from unique keys to values | Look up a student's email by student ID.
+Function | A named reusable block with optional inputs and a return value | Use the same discount formula from two screens.
+Conditional | A branch selected by a Boolean test | Apply a fee only when a returned book is overdue.
+For loop | Iteration over items in an iterable | Print one line for every book in a catalogue.
+
+NumPy and Data Manipulation
+Shape | A tuple of lengths along an array's axes | Inspect whether a matrix contains three rows and two columns.
+Slicing | Selecting an index range from an array | Extract the first ten rows for inspection.
+Broadcasting | Combining compatible shapes without manually tiling values | Subtract a vector of column means from every matrix row.
+Vectorization | Applying array operations in place of Python loops | Square every pixel with a single array expression.
+Axis reduction | Combining values along a specified dimension | Compute a sum for each column without flattening the matrix.
+
+Data Structures
+Stack | Last-in first-out storage | Undo the most recent edit before older edits.
+Queue | First-in first-out storage | Serve enquiries in the order they arrive.
+Hash map | Key-value lookup using a hash function | Find a record for a known ISBN.
+Linked list | Nodes connected by references | Insert after a known node by changing links.
+Tree | Hierarchical nodes with parent-child relationships | Organize folders into a rooted hierarchy.
+
+Algorithmic Complexity
+Constant time | Work independent of input length | Read an array at a known index.
+Linear time | Work grows directly with input size | Scan every entry once for a missing label.
+Logarithmic time | Work grows by a step when input size grows by a constant factor | Keep halving a sorted search interval.
+Quadratic time | Work grows with the square of input size | Compare each item with every other item.
+Auxiliary space | Extra memory required beyond inputs | Account for the temporary buffer allocated by merge sort.
+
+Search and Sort Algorithms
+Linear search | Sequential inspection with no sorted-input requirement | Find an ID in a short unordered list.
+Binary search | Repeatedly halve a sorted search interval | Look up a number in a sorted array by comparing with its middle.
+Merge sort | Sort subarrays and merge their results | Require stable sorting with predictable n log n comparisons.
+Quicksort | Partition around a pivot before sorting subarrays | Use randomized pivots to reduce the chance of consistently uneven partitions.
+Insertion sort | Insert each item into a growing sorted prefix | Sort a small array that is already almost ordered.
+
+Graph Algorithms
+Breadth-first search | Explore vertices in increasing unweighted distance from a source | Count the minimum edges between two nodes in an unweighted graph.
+Depth-first search | Follow a branch before backtracking | Detect a directed cycle with a recursion stack.
+Topological sort | Order directed acyclic vertices before their dependents | Schedule courses after their prerequisites.
+Dijkstra's algorithm | Compute minimum distance with nonnegative edge weights | Find fastest routes when every travel time is nonnegative.
+Minimum spanning tree | Connect all vertices with minimum total edge weight and no cycles | Lay the cheapest cable network connecting all buildings.
+
+Relational Databases
+Primary key | A selected identifier for each row | Assign a unique identifier to every loan.
+Foreign key | A value constrained to reference a key in another relation | Reject a loan for a nonexistent book.
+Candidate key | A minimal set of attributes that uniquely identifies a row | Check whether removing either column destroys uniqueness.
+Junction table | A table representing pairs in a many-to-many relationship | Store links between books and the topics they cover.
+Tuple | A single row in a relation | Represent one borrow transaction with its recorded values.
+
+SQL Fundamentals
+SELECT | Read chosen columns from a relation | List titles and authors without changing records.
+WHERE | Filter individual rows before grouping | Return books with a positive number of available copies.
+INSERT | Add rows to a table | Record a new student with a supplied email.
+UPDATE | Modify values in existing rows | Change the due date of a specific loan.
+DELETE | Remove existing rows | Remove an obsolete requirement link by its two IDs.
+
+SQL Joins and Reporting
+Inner join | Return pairs only where the join condition matches | List loans with the title of each associated book.
+Left join | Preserve every left row even when the right side is absent | Include courses with no enrolments in a report.
+GROUP BY | Gather input rows with the same grouping values | Compute borrowing counts per book.
+HAVING | Filter groups after aggregation | Return only titles that have at least three reviews.
+COUNT(column) | Count non-NULL values in a column | Count return dates while excluding active loans.
+
+Database Normalization
+Atomicity in 1NF | A column represents a single fact at the intended granularity | Move separately managed author credits into child rows.
+Partial dependency | A fact depends on only part of a composite candidate key | Move a course title out of a student-course join table.
+Transitive dependency | A key determines a nonkey fact through an intermediate determinant | Remove the pathway owner from ledger rows when pathway ID determines it.
+Candidate key | A minimal row identifier including possible alternate keys | Test the uniqueness and minimality of a proposed pair of fields.
+Lossless decomposition | Rejoining the decomposed relations recovers the original rows | Verify that two tables can reconstruct each enrolment without extra rows.
+
+Database Transactions
+Atomicity | All operations in a transaction commit together or roll back | Undo a loan insert when the stock update fails.
+Isolation | Control how concurrent transactions observe each other's changes | Prevent a transaction from seeing another transaction's uncommitted balance.
+Durability | Committed changes survive a system failure | Read a previously committed checkout after database recovery.
+Row lock | Limit concurrent updates to a specific row | Serialize two attempts to borrow the last copy.
+Rollback | Reverse uncommitted changes | Restore earlier stock after an error in the same transaction.
+
+Operating System Fundamentals
+Kernel | The privileged core that manages resources | Let the operating system decide which process runs next.
+System call | A controlled request from user code to the kernel | Open a file using an operating-system interface.
+Process | A running program with its own execution context | Start a new isolated address space for an application.
+File descriptor | A per-process handle for an open resource | Use a small integer to read bytes from an opened file.
+User mode | Restricted execution for ordinary application code | Prevent a desktop editor from directly changing hardware registers.
+
+Processes and Scheduling
+Context switch | Save one execution context and restore another | Resume a paused program from its prior register state.
+Round robin | Rotate runnable tasks through time slices | Give several interactive processes recurring turns on one CPU.
+Priority scheduling | Select tasks according to priority | Run a latency-critical task before a background cleanup.
+Thread | A stream of execution sharing its process resources | Run multiple workers that can access the same heap.
+Starvation | A ready task waits indefinitely because others keep winning | Observe low-priority jobs never running during sustained urgent work.
+
+Virtual Memory
+Page | A fixed-size block of virtual address space | Map part of a program's virtual memory independently of adjacent regions.
+Page table | Map virtual pages to physical frames and permissions | Check whether a write to a particular virtual range is allowed.
+Page fault | A trap caused when a virtual reference cannot be immediately satisfied | Load a not-present page from storage on first access.
+TLB | A cache of recent address translations | Avoid walking the page table on repeated accesses.
+Page replacement | Choose which resident page to evict when memory is full | Evict the least recently used page under memory pressure.
+
+Probability
+Conditional probability | A probability revised given a specified event | Estimate a disease probability among people with a positive test.
+Independence | Learning one event does not change the probability of the other | Compute the joint chance of two independent coin tosses.
+Random variable | A numerical function of a random outcome | Record the number of heads in four tosses.
+Expected value | The probability-weighted mean of a random variable | Compare games by their long-run average payoff.
+Complement | The event that the original event does not occur | Find the chance of at least one success by subtracting the chance of none from one.
+
+Statistics and Inference
+Sample mean | An arithmetic average of the observed sample | Summarize the centre of the measured study times.
+Sampling bias | Systematic distortion caused by how observations are selected | Recognize why surveying only volunteers can skew an estimate.
+Confidence interval | An interval from a procedure with a stated long-run coverage rate | Report uncertainty around an estimated population mean.
+P-value | Probability under the null of a result at least as extreme as observed | Use a null distribution to judge how unusual a test statistic is.
+Standard error | Estimated spread of a statistic across repeated samples | Compare the precision of two sample means.
+
+Linear Algebra
+Vector | An ordered collection of components representing a quantity | Express a displacement in a coordinate system.
+Dot product | Multiply corresponding vector entries and add the products | Test orthogonality of two nonzero vectors.
+Matrix multiplication | Compose linear maps by multiplying compatible matrices | Apply two transformations in sequence.
+Eigenvector | A nonzero vector whose direction is preserved up to scaling by a linear map | Find a direction that only stretches under an operator.
+Projection | Map a vector to its component in a subspace | Find the closest vector on a line to a given point.
+
+Numerical Optimization
+Objective function | A quantity the method attempts to minimize or maximize | Use training loss to compare proposed parameter settings.
+Gradient | A vector of first partial derivatives | Identify the local steepest increase in loss.
+Learning rate | A multiplier controlling the size of an update | Reduce it when gradient steps repeatedly overshoot.
+Constraint | A restriction on feasible parameter values | Require portfolio weights to sum to one.
+Convergence criterion | A rule for ending the iterative process | Stop when the improvement falls below a tolerance.
+
+Data Visualization
+Bar chart | Compare magnitudes for discrete categories | Compare lending counts by department.
+Histogram | Show a numeric distribution grouped into intervals | Examine the shape of study minutes recorded per session.
+Scatter plot | Show pairs of quantitative measurements | Inspect association between reading time and assessment score.
+Line chart | Connect ordered observations to reveal a trend | Plot weekly checkout counts over a semester.
+Axis scaling | Map data values to plotted positions | Check whether a truncated baseline exaggerates a bar-chart difference.
+
+Machine Learning Fundamentals
+Training set | Records used to fit model parameters | Learn the coefficients from a designated subset of examples.
+Validation set | Records used for model selection during development | Compare candidate tree depths before final evaluation.
+Test set | Held-out records reserved for final evaluation | Estimate performance once after choosing the model.
+Baseline | A simple reference method for meaningful comparison | Compare against always predicting the most frequent label.
+Overfitting | Learning training-specific patterns that do not generalize | Investigate a low training error paired with a high validation error.
+
+Supervised Learning
+Label | A known target value attached to a training record | Provide the correct class for each training image.
+Classification | Predict a discrete category | Identify whether an email belongs to a spam class.
+Regression | Predict a continuous outcome | Estimate house price from measured characteristics.
+Loss function | A numerical penalty for prediction error | Score how far predicted values deviate from known targets.
+Generalization | Maintain predictive performance on unseen examples | Check whether the model works on future records.
+
+Unsupervised Learning
+Clustering | Find groups of similar observations without labels | Segment readers by borrowing patterns.
+Dimensionality reduction | Represent data using fewer variables | Compress features before plotting in two dimensions.
+Anomaly detection | Identify observations that differ from normal patterns | Flag unusual sensor readings for inspection.
+Distance metric | Define how far apart two observations are | Decide whether to use Euclidean distance for standardized features.
+Cluster validation | Measure the quality or stability of discovered groups | Check whether the segments reappear after resampling.
+
+Model Evaluation
+Precision | The fraction of positive predictions that are correct | Measure the trustworthiness of a positive alert.
+Recall | The fraction of actual positives that are detected | Measure how many true faults an alarm catches.
+Confusion matrix | Counts of predicted classes against true classes | Inspect which labels a classifier commonly confuses.
+Calibration | Agreement between probability estimates and observed frequencies | Check whether events predicted at 70% occur about 70% of the time.
+Cross-validation | Repeat fitting and evaluation over different folds | Estimate performance variability without repeatedly using the final test set.
+
+Neural Networks
+Neuron | A unit applying weights and often an activation to inputs | Calculate a weighted sum plus bias for one unit.
+Activation function | A transformation that adds nonlinearity | Use ReLU so stacked layers can represent nonlinear mappings.
+Forward pass | Compute network outputs from inputs | Obtain class scores before calculating training loss.
+Backpropagation | Propagate derivatives through the computation graph | Compute gradients for weights in early layers.
+Optimizer | Convert gradients into parameter updates | Apply Adam updates to train the network.
+
+Deep Learning
+Representation learning | Learn useful features from data | Let an image model discover edges and shapes automatically.
+Regularization | Discourage overly complex solutions or memorization | Apply weight decay to reduce overfitting.
+Checkpoint | A stored model or optimizer state | Resume a long training run after interruption.
+Mini-batch | A subset of examples used for one gradient update | Process 64 images per optimizer step.
+Transfer learning | Reuse knowledge from a pretrained model | Fine-tune a language model on a smaller domain dataset.
+
+Text Preprocessing
+Tokenization | Split text into modeling units | Divide a sentence into words or subword pieces.
+Normalization | Apply consistent transformations to text | Standardize letter case in a case-insensitive search index.
+Stemming | Trim words toward a common base, sometimes not a dictionary word | Conflate related inflections for rough search matching.
+Lemmatization | Map inflected words to their dictionary form | Convert a plural noun to its singular base using language rules.
+Stop-word removal | Drop selected frequent terms when suitable for the task | Omit common articles in a simple keyword index after evaluating impact.
+
+Natural Language Processing
+Text classification | Assign categorical labels to documents or sentences | Route feedback into predefined subject categories.
+Information retrieval | Select relevant documents for a query | Return articles relevant to a library search.
+Named entity recognition | Locate and categorize names in text | Extract organizations and places from an article.
+Language model | Estimate or predict sequences of tokens | Predict a plausible next word after a prompt.
+Embedding | A numerical vector representing an item | Compare words by proximity in a semantic vector space.
+
+Digital Image Processing
+Pixel | A single sample in a digital image | Inspect the red intensity at one row and column.
+Convolution filter | Combine nearby image values with a kernel | Use a local smoothing kernel to suppress noise.
+Histogram | A count distribution of pixel intensities | Examine whether most pixels sit in a narrow brightness range.
+Interpolation | Estimate sample values between existing positions | Resize an image with bilinear estimates.
+Edge detection | Find sharp local intensity transitions | Extract object boundaries before further analysis.
+
+Computer Vision
+Image classification | Assign a label to an entire image | Identify the overall scene category from a photograph.
+Object detection | Predict object classes and locations | Draw bounding boxes around pedestrians.
+Semantic segmentation | Assign a category to every pixel | Identify all road pixels in a driving image.
+Data augmentation | Transform examples to increase training variation | Add realistic crops or lighting changes to training images.
+Intersection over union | Ratio of overlap area to union area | Compare a predicted box with its labelled reference box.
+
+Data Cleaning and Feature Engineering
+Imputation | Substitute a justified value for a missing observation | Fill a missing numeric feature using the training median.
+Scaling | Change the numerical range of a feature | Standardize input magnitudes before distance-based modeling.
+Encoding | Convert categories into machine-readable features | Create indicator columns for several product categories.
+Duplicate detection | Identify records that describe the same event | Remove repeated copies of one checkout before aggregating totals.
+Feature construction | Derive useful input attributes from available data | Compute elapsed days from two timestamps known at prediction time.
+
+Cross-Validation and Data Leakage
+Fold | One partition used as validation during a cross-validation round | Rotate which subset scores a freshly fitted model.
+Leakage | Use information unavailable at prediction time during training | Exclude a feature recorded only after the target event.
+Stratification | Preserve the approximate class mix across splits | Keep minority examples represented across validation folds.
+Temporal split | Separate records by time rather than randomly | Train on earlier months and validate on later ones.
+Pipeline | Fit preprocessing only inside each training split | Estimate a scaler from training rows before transforming validation rows.
+
+Linear Regression
+Coefficient | A parameter describing the predictor's contribution to the fitted outcome | Interpret a one-unit change while holding other predictors fixed.
+Intercept | The predicted outcome at zero-valued predictors | Identify the constant term in a fitted line.
+Residual | Observed outcome minus predicted outcome | Measure the direction and size of an individual miss.
+Least squares | Fit by minimizing squared residuals | Compare candidate lines using their sum of squared errors.
+Ridge penalty | Penalize the sum of squared coefficients | Stabilize related predictor weights without usually setting them to zero.
+
+Logistic Regression
+Logit | Logarithm of the odds | Represent a binary outcome model on an unbounded linear scale.
+Sigmoid | Map a real-valued score to a value between zero and one | Convert a binary classifier's raw score into a probability estimate.
+Threshold | Probability cutoff used for a decision | Lower the cutoff to flag more possible positives.
+Log loss | Penalize incorrect probability assignments using logarithms | Give a large penalty to a confident incorrect prediction.
+Odds ratio | Multiplicative change in odds for a unit predictor change | Exponentiate a binary logistic coefficient to interpret its effect.
+
+Decision Trees
+Root node | The initial node that receives all training records | Identify the first decision before the data is split.
+Split | A rule that routes records into child nodes | Separate records according to whether a measured value exceeds a cutoff.
+Leaf | A terminal node without further children | Predict the majority training label after traversing the rules.
+Impurity | A measure of label mixing within a node | Prefer a candidate partition that creates more homogeneous children.
+Pruning | Remove branches to reduce complexity | Drop a deep subtree after evaluating its benefit.
+
+Ensemble Methods
+Bagging | Train base models on bootstrap samples and combine predictions | Average multiple trees to reduce variance.
+Random forest | Bag trees with randomized feature subsets at splits | Reduce correlation among decision trees by varying considered predictors.
+Boosting | Train learners sequentially to improve earlier mistakes | Add a model that addresses the previous ensemble's residuals.
+Stacking | Train a meta-model on base model predictions | Learn weights from out-of-fold predictions.
+Voting | Combine predicted classes or probabilities | Choose a label by a majority of classifiers.
+
+Support Vector Machines
+Margin | Separation between a decision boundary and nearby observations | Prefer a separating plane with greater distance to the closest points.
+Support vector | A training example that helps determine the boundary | Inspect the points nearest or within the separating margin.
+Kernel | Compute similarity corresponding to an implicit feature space | Model a nonlinear boundary using radial-basis similarities.
+Soft margin | Permit controlled violations of the ideal margin | Allow some training points to be misclassified in overlapping classes.
+C parameter | Control the trade-off between violations and regularization | Tune how heavily the model penalizes training errors.
+
+Clustering
+Centroid | A central representative, often a mean, of a cluster | Update the centre after reassigning points in k-means.
+K-means | Assign points to k centres and update those centres iteratively | Group standardized numeric observations into a preset number of groups.
+DBSCAN | Find density-connected clusters and mark sparse observations as noise | Recover non-spherical clusters without choosing k.
+Silhouette score | Compare within-cluster closeness with nearest-other-cluster separation | Check whether the assigned groups are both cohesive and distinct.
+Feature standardization | Put numeric features on comparable scales | Prevent a large-unit variable from dominating Euclidean clustering.
+
+Dimensionality Reduction
+Principal component | A linear direction capturing variance under orthogonality constraints | Project data onto a high-variance direction.
+Explained variance | The share of input variability captured by selected components | Choose how many PCA components preserve a target fraction.
+Feature selection | Keep a subset of the original variables | Remove low-value inputs while retaining their original meanings.
+Autoencoder | Learn to reconstruct inputs through a restricted representation | Use a neural bottleneck as a compressed feature vector.
+Standardization | Centre and scale variables before comparison | Prevent large-scale variables from dominating a PCA fit.
+
+Production Systems
+Model artifact | A versioned set of files needed to load a fitted model | Release the weights with their exact preprocessing configuration.
+Inference contract | Specify the inputs and outputs expected by a prediction interface | Reject requests missing a required numeric feature.
+Canary rollout | Route a small share of production traffic to a new version | Compare new and old latency before widening exposure.
+Batch inference | Generate predictions for a group of inputs on a schedule | Score the next day's reading suggestions overnight.
+Rollback | Restore a previously trusted deployment | Repoint the service to the last good version when errors spike.
+
+Model Monitoring
+Data drift | A change in the distribution of model inputs | Compare recent incoming features against the training distribution.
+Concept drift | A change in the relationship between inputs and target | Investigate why a previously predictive signal stops working.
+Latency metric | Measures processing time for requests | Alert when the 95th-percentile response time exceeds its limit.
+Data quality check | Detect malformed, out-of-range, or missing values | Flag a sudden surge in absent required features.
+Alert threshold | A predefined boundary that triggers investigation | Notify the team when an error-rate limit is sustained.
+
+Machine Learning Capstone
+Problem framing | Define target, users, constraints and measures of success | Agree on what the predictor must improve before choosing a model.
+Baseline comparison | Compare the proposed approach against a simple reference | Check whether a classifier beats majority prediction.
+Holdout evaluation | Test the chosen model on data kept apart from development | Report final metrics from untouched evaluation examples.
+Reproducibility | Record enough information for others to repeat the work | Save the data version, environment and random seed.
+Operational handoff | Prepare release and monitoring instructions for maintainers | Document the inference interface, alert thresholds and rollback plan.
+
+Intelligent Agents
+Percept | Information received from the environment | Read the distance sensor before acting.
+Action | A choice that affects the environment | Turn the robot to avoid a wall.
+Performance measure | A criterion for judging an agent | Compare agents by packages delivered safely.
+Reactive policy | A mapping from immediate observations to actions | Brake whenever the current sensor crosses a threshold.
+Belief state | An internal estimate under partial observability | Maintain a probability distribution over the robot's possible locations.
+
+Heuristic Search
+Heuristic | An estimate of remaining cost | Use straight-line distance to guide route exploration.
+Uniform-cost search | Expand the least accumulated cost first | Find a cheap route without an estimate to the destination.
+Greedy best-first search | Expand according to estimated remaining cost alone | Prefer the junction that appears closest to the destination.
+A-star | Prioritize accumulated cost plus estimated remaining cost | Combine distance travelled with an estimate to the goal.
+Admissibility | A heuristic never overestimates optimal remaining cost | Verify an estimate gives a lower bound for each state.
+
+Adversarial Search
+Minimax | Optimize assuming an opponent chooses the worst outcome for you | Choose a move based on the best reply an opponent can make.
+Alpha-beta pruning | Skip search branches unable to change the decision | Discard siblings after proving an ancestor already has a better option.
+Terminal utility | Score a game state where play has ended | Assign one score to a win and another to a loss.
+Depth cutoff | Stop tree expansion at a chosen search depth | Evaluate positions after inspecting just four moves ahead.
+Evaluation function | Estimate the value of unfinished states | Score a chess position using piece values and mobility.
+
+Constraint Satisfaction
+Variable | An unknown to assign in a solution | Represent each exam by its scheduled slot.
+Domain | The possible values for one variable | List the allowed time slots for an exam.
+Constraint | A condition assignments must satisfy | Forbid two exams with common students from sharing a slot.
+Backtracking | Undo a partial assignment after a conflict | Try an alternate room after reaching an impossible timetable.
+Arc consistency | Remove values lacking support in a related variable | Eliminate a slot when no permissible neighbouring assignment remains.
+
+Knowledge Representation
+Fact | A proposition explicitly asserted in a knowledge base | Record that a certain user is enrolled.
+Rule | A conditional relationship used to derive information | Grant reading access when enrollment is established.
+Ontology | A formal vocabulary of concepts and relationships | Define which academic topics are subtypes of a subject.
+Predicate | A relation applied to arguments | Represent a claim that a student borrowed a book.
+Knowledge graph | Entities connected through labelled relations | Connect a book to the topics it covers.
+
+Logical Inference
+Modus ponens | Infer Q from P and P implies Q | Derive permission after proving the rule's required condition.
+Contradiction | A proposition and its negation are both implied | Show that an assumed schedule would require and forbid the same slot.
+Unification | Find substitutions making two expressions match | Bind a rule's variable to a matching individual.
+Forward chaining | Apply rules from known facts toward consequences | Derive all access rights after new enrollment data arrives.
+Backward chaining | Work from a goal to facts needed to prove it | Check only the conditions required for a specific permission.
+
+Probabilistic Reasoning
+Prior | Probability before observing new evidence | Start from a historical fault rate.
+Likelihood | Probability of observing evidence under a hypothesis | Evaluate how frequently an alarm sounds during an actual fault.
+Posterior | Probability of a hypothesis after incorporating evidence | Revise the fault probability after observing the alarm.
+Marginalization | Sum or integrate over an unobserved variable | Compute a fault probability without observing the operating condition.
+Bayesian network | Directed acyclic graph encoding probabilistic dependencies | Factor a joint distribution using parent relationships.
+
+Planning
+Initial state | A description of the starting situation | Record the robot's starting room and empty tray.
+Goal condition | A condition that defines success | Require the parcel to be delivered to room B.
+Precondition | A fact required before an action is applicable | Check that the door is unlocked before moving through it.
+Effect | A change caused by an action | Update the parcel location after putting it down.
+Plan cost | The total cost of actions in a plan | Prefer a sequence with lower combined energy use.
+
+Decision Theory
+Outcome | A possible consequence of an action and state | Enumerate safe delivery and failed delivery as possibilities.
+Utility | A numerical representation of preferences | Assign higher value to a safe delivery than a rushed failure.
+Expected utility | The probability-weighted value of an action | Weight delivery outcomes by their chances before comparing plans.
+Risk aversion | A preference for lower uncertainty at equal expected monetary return | Prefer a guaranteed payoff to a fair gamble.
+Value of information | The expected decision improvement from obtaining evidence | Decide whether an inspection is worth its cost.
+
+AI Evaluation Project
+Task definition | A precise statement of desired agent behaviour | Specify the goals, inputs and constraints for a planning agent.
+Benchmark | A comparison dataset or set of scenarios | Compare two search agents on a fixed suite of maps.
+Resource budget | An explicit limit on computation or responses | Evaluate both agents with identical time limits.
+Failure analysis | A review of where and why the system fails | Inspect cases where an agent repeatedly selects an invalid action.
+Reproducible report | A record of methods and evidence sufficient to rerun the study | Save the task settings, seeds and evaluation procedure.
+
+Convolutional Networks
+Kernel | A local array of trainable coefficients | Detect a pattern by sliding a small weight grid over an image.
+Stride | The number of positions a filter moves at each step | Reduce output resolution by moving the filter two pixels at a time.
+Padding | Add border values before evaluating a filter | Preserve spatial dimensions with a suitable border.
+Pooling | Combine values within a spatial window | Keep the maximum activation in each local patch.
+Receptive field | The input region that influences an output unit | Calculate how much of a photo affects a deep feature.
+
+Sequence Models
+Sequence order | The position-dependent arrangement of tokens or observations | Distinguish reversed sentences with identical vocabularies.
+Hidden state | A representation carried forward between sequence positions | Store previous context when processing a new word.
+Recurrent network | A model reusing a state transition at each step | Consume a variable-length sensor stream in time order.
+Masking | Excluding positions from processing or loss | Ignore padding when grading a batch of sentences.
+Teacher forcing | Feed the true previous output during training | Train a decoder with reference tokens as prior inputs.
+
+Attention and Transformers
+Query | A representation used to ask for relevant context | Compare a token's request vector with available context keys.
+Key | A representation evaluated for relevance to a query | Score candidate positions against the requesting token.
+Value | Content combined using attention weights | Make the selected positions' information available downstream.
+Positional encoding | A signal representing order or position | Distinguish permuted token sequences when no recurrence is used.
+Causal mask | Block attention to future positions | Train next-token prediction without exposing future tokens.
+
+Generative Models
+Autoregressive model | Factor a joint distribution into ordered conditional predictions | Sample each word conditioned on earlier sampled words.
+Variational autoencoder | Learn a probabilistic latent representation with an encoder and decoder | Generate examples by sampling a regularized latent space.
+GAN | Train a generator against a discriminator | Improve image synthesis using an adversarial training objective.
+Diffusion model | Learn to reverse a gradual corruption process | Generate an image by iteratively denoising random input.
+Mode collapse | A generator represents too little of the data variety | Detect that varied inputs produce nearly identical images.
+
+Regularization and Training Diagnostics
+Weight decay | Penalize large parameter magnitudes during training | Stabilize weights that grow without improving validation performance.
+Dropout | Randomly mask activations during training | Reduce reliance on a few units by temporarily removing their outputs.
+Early stopping | Stop based on validation performance | Restore the checkpoint before validation loss started to rise.
+Learning curve | Plot training or evaluation metrics over training or sample size | Compare training and validation trends to diagnose overfitting.
+Gradient clipping | Limit gradient magnitude before an update | Prevent unstable updates caused by unusually large recurrent gradients.
+
+Transfer Learning
+Pretrained encoder | A representation model trained before the target task | Start with features learned on a large image corpus.
+Frozen layer | Parameters excluded from updates | Keep early visual filters unchanged during initial adaptation.
+Fine-tuning | Update pretrained parameters on the target task | Adapt model representations to a specialised classification dataset.
+Domain shift | A change between training and target data distributions | Test a model trained on studio images on field photographs.
+Task head | Output module specific to the target problem | Replace an old classifier with a layer for the new labels.
+
+Deep Learning Project
+Data contract | Expected shapes, types and conventions for input data | Standardize the format of images and class labels before training.
+Reference baseline | A simple comparison model | Compare a deep network with a shallow classifier using the same data split.
+Ablation | Isolate the effect of a component by changing it in a controlled run | Measure performance with and without augmentation.
+Validation protocol | A consistent process for selecting trained models | Choose checkpoints using the same held-out split across experiments.
+Model card | A documented description of a model's use and limitations | Record training context, expected inputs and observed failure modes.
+
+Tabular Data Wrangling
+Schema | The fields, types and constraints of a table | Require an integer course ID before combining sources.
+Tidy data | Variables in columns and observations in rows | Unpivot month columns into a month field and a measured value.
+Join | Combine rows using matching keys | Attach department labels to enrollment records.
+Aggregation | Summarize groups of records | Calculate median wait time per catalog category.
+Type conversion | Transform stored values into appropriate data types | Parse date strings before sorting events chronologically.
+
+Missing Data
+Missing indicator | A feature recording that a value is absent | Capture whether a form field was skipped before filling it.
+Median imputation | Replace missing numeric values with a training median | Fill gaps in a skewed numeric feature.
+Complete-case analysis | Use only observations with required fields present | Compare a result after excluding records with unknown outcomes.
+Missing at random | Missingness depends on observed variables conditional on them | Model response based on recorded age groups.
+Sensitivity analysis | Check conclusions under different missing-data assumptions | Compare estimates when unknown outcomes are assigned plausible bounds.
+
+Experimental Design
+Random assignment | Allocate units to conditions by chance | Draw treatment assignments before showing the interface variants.
+Control group | A group providing a comparison condition | Keep the original feature for users used as a reference.
+Confounder | A factor related to both treatment exposure and outcome | Consider different student experience across self-selected groups.
+Primary outcome | The response defined as the main endpoint | Choose successful task completion before reviewing results.
+Sample size | The number of observational or experimental units | Determine how many participants are required for a meaningful comparison.
+
+Data Mining
+Association rule | An implication describing co-occurrence in data | Look for subjects commonly borrowed together.
+Support | Fraction of transactions containing an itemset | Count how frequently a pair of items appears overall.
+Confidence | Conditional frequency of the consequent given the antecedent | Estimate how often borrowers of one topic also choose a second.
+Lift | Compare observed co-occurrence with independence | Distinguish a useful association from a universally popular item.
+Pattern validation | Test whether discovered patterns persist in other data | Verify a borrowing association next semester.
+
+Reproducible Reporting
+Data provenance | A record of where data came from | Record the source and extraction date of a catalogue snapshot.
+Version pin | A fixed software or data version | Specify the dependency releases needed to recreate analysis.
+Executable report | A document generated by rerunning analysis code | Rebuild tables and figures from the same checked-in notebook.
+Random seed | An initialization value for pseudo-random operations | Repeat a train and validation split across runs.
+Audit trail | A record of changes and decisions | Record filtering changes and their rationale before publication.
+
+Data Science Project
+Data question | A question answerable with available observations | Frame an analysis of changes in borrowing by semester.
+Data quality audit | Examination of the suitability of raw inputs | Assess duplicates, missing fields and outliers before modeling.
+Exploratory analysis | Summarize and visualize patterns before confirmation | Inspect course activity by week to identify unusual periods.
+Evaluation plan | Predetermine how conclusions will be assessed | Choose validation checks before looking at final results.
+Communication artifact | A deliverable that conveys evidence and limitations | Present the main chart with a clear title and a qualification.
+
+Python Collections
+Tuple | An ordered immutable sequence | Use a fixed pair of coordinates as a dictionary key.
+List | An ordered collection that can be modified | Append a new reading item while preserving sequence.
+Set | A collection of distinct elements | Find unique topics across several pathways.
+Dictionary | Key-value mapping with distinct keys | Associate each course ID with its name.
+List comprehension | Construct a new list from iteration and optional filtering | Create a list of squared values for positive inputs.
+
+Control Flow and Iteration
+If branch | Execute a block when a condition is true | Show a warning only after the due date.
+While loop | Repeat while a condition remains true | Continue reading until the user enters a sentinel.
+For loop | Visit items from an iterable | Display each selected book exactly once.
+Break | Exit the nearest loop immediately | Stop scanning once the target ID is found.
+Continue | Skip the rest of the current loop iteration | Skip a malformed row and process the next one.
+
+File I/O and Exceptions
+Context manager | Manage setup and cleanup around a block | Ensure a file closes even if parsing fails.
+Read mode | Open a file for input without changing it | Load a CSV for analysis without overwriting it.
+Append mode | Write data at the end of a file | Add a new audit line and keep existing entries.
+Exception handler | Code run for a matching exception | Report a friendly error when an expected configuration file is missing.
+Finally block | Run cleanup regardless of the preceding outcome | Release a temporary resource after success or failure.
+
+Python Modules
+Module | A Python file importable as a namespace | Group loan utility functions into one reusable file.
+Package | A namespace grouping related modules | Organize route files under an application directory.
+Import | Bind code from another module | Reuse a date function without copying its implementation.
+Main guard | Run entry-point code only when the file executes directly | Import the module in a test without launching the web server.
+Absolute import | Import using the full package path | Refer to the same helper unambiguously from two subpackages.
+
+Classes and Protocols
+Class | A definition for a type of object | Group book state and related operations under one type.
+Instance | A concrete object created from a class | Represent one lending record with its own values.
+Method | A function associated with an object or class | Ask an account object to display its role.
+Protocol | An interface described by required members or behaviour | Accept any adapter providing the expected save method.
+Composition | Combine objects by holding references to components | Construct a service with a replaceable storage adapter.
+
+Testing Python Code
+Unit test | A test covering a small unit in isolation | Verify an ISBN checksum helper with fixed input.
+Integration test | A test involving cooperating components | Check checkout through Flask and real MySQL.
+Fixture | Reusable setup and cleanup for tests | Create a known reader account before each test.
+Mock | A controlled replacement for a collaborator | Simulate a network failure without making a real request.
+Regression test | A check for a previously observed defect | Reproduce the old duplicate return and assert the corrected result.
+
+Python Packaging
+Dependency specification | Declared requirements for an install | State which Flask versions the project supports.
+Virtual environment | An isolated Python installation context | Keep two projects on different dependency versions.
+Wheel | A built Python distribution format | Install a prebuilt library without compiling its source locally.
+Project metadata | Configuration describing the distribution and how to build it | Set the package name and dependencies in pyproject.toml.
+Entry point | An installed command linked to Python callable | Expose an administrative command after package installation.
+
+Python Application Project
+Input validation | Check external values before processing | Reject an invalid due date before storing it.
+Separation of concerns | Divide responsibilities among focused components | Keep scoring logic separate from button handling.
+Error handling | Respond meaningfully when an operation fails | Return readable feedback for a missing file.
+Persistence | Store data beyond the program's lifetime | Recover a user's reading list after restarting.
+Acceptance test | Verify a user-facing requirement through the full workflow | Confirm a student can create an account and sign in.
+
+Indexes and Access Paths
+B-tree index | An ordered access structure that supports ranges | Retrieve all loans between two dates without scanning every row.
+Composite index | An index containing multiple key columns | Filter by user ID and then scan that user's entries by time.
+Covering index | Supplies a query's required values without fetching data rows | Satisfy a title lookup with fields already present in the index.
+Selectivity | How narrowly a predicate restricts data | Distinguish a unique identifier predicate from a common boolean flag.
+Full scan | Inspect an entire table or chosen access structure | Read most rows for a report when selective lookup would cost more.
+
+Query Optimization
+Execution plan | An ordered strategy for accessing and joining data | Examine which index and join algorithm the database chose.
+Predicate pushdown | Apply a filter as early as possible | Reduce the rows leaving a scan before expensive joins.
+Join order | The sequence in which tables are combined | Start with a selective input to reduce intermediate records.
+Cardinality estimate | Predicted number of rows produced by an operation | Compare estimated and observed join sizes to find a bad assumption.
+Cost model | Relative estimates of resource work for plans | Choose between a scan and many individual index lookups.
+
+Recovery and Logging
+Write-ahead logging | Persist changes to the log before dependent data pages | Record enough information before a modified page reaches disk.
+Redo | Reapply durable updates that might not reach the data files | Restore committed changes after a crash.
+Undo | Reverse the effects of transactions without a commit | Cancel partially applied changes during recovery.
+Checkpoint | A recovery landmark that limits how far back to replay | Start crash replay near a recent known database state.
+Backup restore | Recover stored data from a separate saved copy | Reconstruct the database after storage becomes unusable.
+
+Distributed Databases
+Replication | Copy data to multiple nodes | Add a secondary copy of a catalogue for reads.
+Sharding | Divide a dataset across nodes by a key | Route each customer's records to a selected partition.
+Consistency model | Rules for what values concurrent clients may observe | Specify whether a read immediately reflects a completed write.
+Quorum | A required number of participants for an operation | Require acknowledgements from a majority before accepting a write.
+Network partition | Loss of communication between connected groups | Decide behavior when two data centres cannot reach one another.
+
+Database Design Project
+Entity model | Identify records and their relationships | Map readers, books and loans before choosing columns.
+Integrity constraint | Rules the database enforces for valid state | Restrict each available copy count to a nonnegative value.
+Normalization review | Examine dependencies and possible redundancy | Move a frequently repeated owner fact to its proper relation.
+Transaction boundary | Define which database changes must succeed together | Make lending and decrementing inventory one operation.
+Index validation | Assess whether access paths support intended queries | Inspect the plan for a typical availability search.
+
+Hash Tables
+Hash function | Convert a key to a bucket selection value | Compute where to look for a known item ID.
+Collision | Different keys map to the same bucket | Handle two names with the same reduced hash.
+Separate chaining | Keep multiple entries in a collection per bucket | Search a small list after choosing a bucket.
+Open addressing | Probe alternate slots in the same array | Continue through the table when the intended slot is occupied.
+Load factor | The ratio of stored entries to bucket count | Grow the table when its occupancy passes a set value.
+
+Balanced Trees
+Height | Length of the longest downward path in a tree | Estimate the worst number of levels a lookup visits.
+AVL rotation | Restructure adjacent nodes to fix height imbalance | Restore balance after inserting values in sorted order.
+Red-black invariant | A colouring rule that bounds path lengths | Check equal black-node counts along all paths to leaves.
+In-order traversal | Visit a search tree in ascending key order | Print all book IDs from smallest to largest.
+Range query | Return items with keys in a specified interval | Find all catalogue entries between two alphabetic keys.
+
+Heaps
+Heap property | A parent has priority at least as high as its children | Confirm the smallest key is stored at a min-heap root.
+Sift up | Move an inserted node toward the root when needed | Exchange a new urgent job with lower-priority ancestors.
+Sift down | Restore heap order by moving a misplaced root toward leaves | Reorganize after replacing the removed smallest element.
+Heapify | Build a heap from existing entries | Convert a populated array into a priority queue bottom-up.
+Extract-min | Remove and return the smallest priority value | Take the earliest event from the scheduling queue.
+
+Greedy Algorithms
+Greedy choice | A locally optimal choice made before considering later steps | Pick the earliest finishing compatible interval first.
+Exchange argument | Compare an optimal solution with one transformed to use a chosen step | Swap the first selected interval without reducing feasibility.
+Optimal substructure | An optimal solution contains optimal solutions to its subproblems | Solve the remaining compatible intervals after committing a valid choice.
+Counterexample | An input demonstrating a method is not always correct | Show why selecting coins by largest denomination can use too many coins.
+Feasibility | A decision respects the problem constraints | Accept an edge only if it does not introduce a cycle in the current forest.
+
+Dynamic Programming
+State | A description containing the information needed to solve a subproblem | Identify a choice by remaining capacity and item position.
+Recurrence | Relate a state to smaller or already computed states | Compute maximum value by comparing taking and skipping an item.
+Base case | A state with an answer known directly | Return zero when no items or capacity remain.
+Memoization | Cache recursive results for reuse | Save a subproblem result the first time it is requested.
+Tabulation | Populate states in dependency order | Fill an array from smallest to largest subproblem.
+
+Shortest Paths
+Relaxation | Improve a path estimate by considering an edge | Update a distance when going through a neighbour is cheaper.
+Dijkstra's algorithm | Settle shortest paths with nonnegative edge weights | Route through roads with valid nonnegative travel times.
+Bellman-Ford | Repeatedly relax edges and detect reachable negative cycles | Solve routes where some edge costs can be negative.
+Predecessor | The prior vertex recorded on a chosen route | Walk backward from a target to reconstruct its path.
+Unreachable vertex | A node with no source-to-node path | Leave a disconnected destination at infinite distance.
+
+Algorithm Design Project
+Problem specification | Defines valid inputs, outputs and constraints | State precisely what shortest route means and which weights are permitted.
+Correctness argument | Explain why the method returns the required output | Prove a search invariant holds before and after each update.
+Complexity analysis | Estimate work or memory as input sizes grow | Express runtime in terms of vertices and edges.
+Adversarial test case | A valid input deliberately exposing a weak assumption | Try repeated values and reversed input in a sorting comparison.
+Empirical benchmark | Measure observed runtime under controlled inputs | Run both methods at the same input sizes and hardware settings.
+
+Synchronization
+Critical section | Code that accesses shared state requiring coordination | Protect a shared counter update from interleaving.
+Mutex | An exclusive lock allowing one holder at a time | Serialize writes to a shared queue.
+Semaphore | A counter mediating access to limited resources | Permit at most three workers to use a pool.
+Condition variable | Wait for an application condition while releasing a lock | Sleep until a producer signals an empty queue has data.
+Atomic operation | An operation that appears indivisible to observers | Increment a counter without exposing a partially applied change.
+
+Deadlocks
+Mutual exclusion | At least one resource cannot be shared simultaneously | Require an exclusive write lock for a row.
+Hold and wait | Hold one resource while requesting another | Keep a file lock while waiting for a second lock.
+No preemption | Resources are not forcibly taken away from holders | Let the owner release a lock when its work finishes.
+Circular wait | A directed cycle of tasks waiting on one another | Find two transactions each blocked by the other's row lock.
+Lock ordering | Require resources to be acquired in a consistent order | Always lock book rows by ID to prevent cycles.
+
+File Systems
+Directory | Map names to file objects or other directories | Resolve a filename to its stored record.
+Inode | Filesystem metadata record identifying a file on Unix-like systems | Locate ownership information and pointers to data blocks.
+Hard link | A directory entry referencing the same file object | Give one file two names without copying its bytes.
+Journal | A log used to recover filesystem changes consistently | Restore valid metadata after an interrupted write.
+Access permission | A rule granting read, write or execute capabilities | Prevent an unprivileged account from modifying shared files.
+
+Storage and I/O
+Buffering | Temporarily hold I/O data in memory | Group small writes before sending them to a slow device.
+Caching | Retain recently used data for faster reuse | Serve repeated reads from memory.
+Interrupt | A signal that prompts CPU attention | Notify the processor after an I/O operation completes.
+DMA | Transfer between a device and memory without CPU copying each byte | Move a large disk block with low processor involvement.
+Throughput | Amount of data transferred per unit of time | Compare devices by sustained bytes per second.
+
+Virtualization
+Virtual machine | An isolated guest with emulated or mediated hardware | Run a separate operating system on the same host.
+Hypervisor | Software or firmware that runs and isolates guests | Assign memory and CPU resources to multiple virtual machines.
+Container | Isolated processes that ordinarily share a host kernel | Run different application dependencies without booting a guest kernel.
+Snapshot | Capture a recoverable state at a point in time | Reset a guest to its state before a configuration experiment.
+Resource limit | Restrict the amount of host capacity a workload may consume | Prevent one workload from using all available memory.
+
+Systems Measurement Project
+Workload | A defined series of operations used for measurement | Replay a fixed set of reads and writes.
+Warm-up | Initial work to reach a representative operating state | Populate caches before collecting timing data.
+Percentile latency | A time bound covering a stated share of requests | Compare the slow tail using a 95th-percentile measurement.
+Instrumentation overhead | Extra work added by measurement itself | Check whether detailed tracing changes the timings.
+Repetition | Repeat measurements to account for variable conditions | Report the spread across several independent runs.
+
+Network Layering
+Application layer | Protocols providing services to applications | Exchange HTTP requests between a browser and server.
+Transport layer | End-to-end communication between processes | Use port numbers to identify receiving applications.
+Network layer | Route packets across distinct networks | Forward an IP packet toward its next hop.
+Link layer | Delivery over a local network segment | Move a frame between hosts connected to the same switch.
+Encapsulation | Add protocol headers around data from another layer | Place a transport segment inside an IP packet.
+
+Ethernet and Switching
+MAC address | A link-layer interface identifier | Locate the destination of a frame on the local LAN.
+Ethernet frame | Data unit carried over an Ethernet link | Inspect a local delivery unit's source and destination fields.
+Learning switch | Build a port mapping from observed source addresses | Learn where a device is after receiving a frame from it.
+Broadcast | A frame delivered to all interfaces within the domain | Announce a request when the specific local address is unknown.
+VLAN | A logical layer-two broadcast domain | Separate student and office traffic on shared hardware.
+
+IP Addressing
+IPv4 address | A 32-bit network-layer address | Identify a host using dotted decimal notation.
+CIDR prefix | Leading address bits identifying a network range | Group addresses into a block written with a slash length.
+Subnet mask | Bits indicating which address positions form the network part | Calculate a network address from a host address.
+Default gateway | Router used for destinations outside the local network | Send an off-subnet packet to the local router.
+Private address | An address allocated for internal non-public routing | Assign a lab machine an address within 192.168.0.0/16.
+
+Routing
+Routing table | Stored rules that select forwarding next hops | Look up which interface should carry an incoming IP packet.
+Longest prefix match | Choose the most specific route covering a destination | Prefer a matching /24 route over a matching /16 route.
+Static route | A route configured directly by an administrator | Add a fixed path to an isolated lab subnet.
+Dynamic routing | Exchange routing information to adapt paths | Update the best path automatically after a link changes.
+Default route | A catch-all route when no specific match exists | Forward unknown network destinations to the upstream gateway.
+
+UDP and TCP
+UDP datagram | An independent transport unit without built-in reliable delivery | Send a low-latency status update where occasional loss is acceptable.
+TCP byte stream | Ordered reliable data across an established connection | Transfer a file while preserving the byte order.
+Port number | Identify an application endpoint on a host | Deliver transport data to the appropriate listening process.
+Retransmission | Send data again after loss is detected | Resend a missing segment after its timer expires.
+Flow control | Limit a sender to the receiver's processing capacity | Slow transmission when the receiver advertises little buffer space.
+
+Congestion Control
+Congestion window | A sender-side bound on outstanding data based on the network | Limit in-flight bytes even when the receiver can accept more.
+Slow start | Increase the window quickly early in a transfer | Probe available capacity when beginning a new TCP connection.
+Loss signal | An indication that packets are being dropped | Reduce transmission pressure after repeated unacknowledged segments.
+Round-trip time | Time for a signal and response to traverse a path | Estimate how long to wait before treating a packet as missing.
+Queue buildup | Growing backlog that raises delay at a bottleneck | Observe higher latency before an overloaded link drops packets.
+
+DNS and HTTP
+DNS resolver | A component retrieving answers to name queries | Find the address associated with a service hostname.
+DNS TTL | How long a DNS record may be cached | Decide when an address lookup must be refreshed.
+HTTP request method | The operation requested by an HTTP client | Choose GET to retrieve a catalogue entry.
+HTTP status code | A numeric indication of a response outcome | Interpret 404 as the resource being unavailable at the requested path.
+HTTP header | Metadata attached to a request or response | Read the declared content type before parsing a body.
+
+Network Security Fundamentals
+Encryption in transit | Protect the confidentiality of network messages | Prevent passive observers from reading traffic over TLS.
+Server authentication | Verify the identity of a remote service | Check a certificate matches the service hostname.
+Integrity protection | Detect modifications to communicated data | Reject a protected message whose authentication tag fails.
+Network segmentation | Restrict movement between groups of systems | Separate guest access from internal administrative services.
+Least privilege | Grant only the permissions needed for a purpose | Give a monitoring account access to metrics only.
+
+Packet Analysis Project
+Capture filter | Select which packets to record during capture | Record only traffic on a designated lab port.
+Display filter | Limit what already captured packets are shown | Focus on one conversation while keeping the capture intact.
+Conversation | A collection of related packets between endpoints | Group request and response packets for analysis.
+Timestamp | Recorded capture time of a packet | Estimate response delay from two observed times.
+Anonymization | Remove or replace identifying information | Publish analysis after masking participant addresses.
+
+N-Gram Models
+Unigram | A representation of a single token | Count individual words across training documents.
+Bigram | A contiguous pair of tokens | Estimate a word based on the immediately preceding word.
+Trigram | A contiguous sequence of three tokens | Add two previous words to a simple prediction context.
+Smoothing | Allocate probability to unseen or sparse events | Avoid assigning zero probability to an unseen token sequence.
+Perplexity | Exponential of average predictive cross-entropy | Compare prediction uncertainty on the same held-out text.
+
+Word Embeddings
+Dense vector | A compact numerical representation of a token | Store each word as a continuous numerical array.
+Context window | Nearby tokens used as context for training | Learn from words appearing a few positions on either side.
+Cosine similarity | Compare directions of two nonzero vectors | Rank semantically related terms independent of vector length.
+Out-of-vocabulary token | A unit absent from a learned vocabulary | Handle a new word unseen in the training corpus.
+Subword representation | Build a token vector from smaller units | Represent a rare inflection using shared character fragments.
+
+Text Classification
+Label space | The allowed categories for documents | Define the categories available to a topic classifier.
+TF-IDF | Weight terms by within-document frequency and corpus rarity | Down-weight words that appear in almost every document.
+Multilabel classification | Assign multiple independent categories to a document | Label an article about both databases and machine learning.
+Class imbalance | A large difference in the frequency of labels | Inspect minority performance when most emails are legitimate.
+Macro F1 | Average per-class F1 values with equal class weight | Give rare and common classes equal importance in reporting.
+
+Sequence Labeling
+Token label | An output category attached to one token | Mark each word as inside, beginning or outside an entity.
+BIO encoding | Use beginning, inside and outside tags for spans | Distinguish neighbouring entity spans of the same type.
+Conditional random field | Score sequences using contextual features and label transitions | Prefer allowed tag sequences over independent predictions.
+Viterbi decoding | Compute the highest-scoring state sequence by dynamic programming | Recover the most likely complete tag path.
+Span-level evaluation | Assess predicted spans as units | Require the boundaries and type to match for an entity to count.
+
+Transformer Language Models
+Tokenization | Convert raw text to a sequence of model input units | Break a rare word into subword tokens from the model vocabulary.
+Self-attention | Combine context from positions in the same sequence | Relate a pronoun to a preceding possible referent.
+Context window | The maximum supported input context | Split a document exceeding the model's input size.
+Next-token objective | Predict the next token from prior context | Train on shifts of a sequence so the target follows its input.
+Decoding policy | Rules for selecting outputs from conditional probabilities | Compare greedy selection with sampling at controlled temperature.
+
+Retrieval and Ranking
+Query | A representation of a user's information need | Search for resources on transaction isolation.
+Inverted index | Map terms to documents containing them | Look up candidate documents without scanning the full collection.
+BM25 | A ranking formula using frequency saturation and length normalization | Score keyword matches in short and long documents fairly.
+Semantic retrieval | Retrieve using similarity in a learned representation space | Find relevant documents even when exact synonyms differ.
+Recall at k | Fraction of relevant items appearing in the first k results | Measure coverage of relevant documents in the top ten.
+
+NLP Evaluation Project
+Annotation guide | Rules for assigning consistent labels | Specify when a venue name is marked as an organization.
+Inter-annotator agreement | Measure consistency between independent labelers | Compare two labels for the same ambiguous examples.
+Held-out corpus | Text reserved for measuring generalization | Score the final model on documents unseen during development.
+Baseline system | A simple comparison approach | Compare a transformer classifier against a bag-of-words model.
+Error categories | Recurring classes of evaluation failures | Separate boundary errors from false entities in a written analysis.
+
+Data and Model Versioning
+Dataset snapshot | An identifiable frozen version of training data | Retrieve the precise data used in a past experiment.
+Model registry | A catalogue of model versions and release metadata | Find which fitted model is approved for deployment.
+Checksum | A digest used to detect changes in a stored artifact | Verify that a retrieved model file matches the published version.
+Lineage | The chain connecting data, code, training and model versions | Trace a released model to its original inputs.
+Immutable artifact | A versioned file that remains unchanged once published | Correct a model in a new version while retaining prior evidence.
+
+Experiment Tracking
+Run | One recorded execution of an experiment | Retrieve metrics for a particular training invocation.
+Hyperparameter | A configurable training or model setting | Compare maximum tree depths between runs.
+Metric | A recorded measure of performance | Chart validation loss after each epoch.
+Artifact | A retained output file or model from a run | Download the checkpoint needed to reproduce evaluation.
+Run comparison | Inspect measured differences under a common protocol | Compare two options trained on the same split.
+
+Pipeline Orchestration
+Task | An executable unit of a workflow | Run a separate feature preparation job before fitting.
+DAG | A workflow whose dependencies form a directed acyclic graph | Schedule independent validation tasks in parallel.
+Retry policy | Rules for retrying a temporary failure | Rerun a data download after a brief outage.
+Idempotency | Repeating a task has the same intended effect | Repeat a safe write without creating duplicate artifacts.
+Backfill | Reprocess a historical range with a defined workflow | Fill missing reports for earlier operating dates.
+
+Model Serving
+Online inference | Generate predictions in response to individual requests | Score a reading suggestion while a student loads a page.
+Batch scoring | Generate predictions for many records together | Process all weekly recommendation candidates overnight.
+Request validation | Check inference inputs against required rules | Reject a malformed payload before loading model features.
+Model endpoint | A network interface used to invoke a deployed model | Send input data to a known prediction URL.
+Service latency | Delay between request and response | Track whether predictions return within a user-facing target.
+
+CI and CD for ML
+Continuous integration | Automatically verify code changes as they are integrated | Run unit tests and data checks on a proposed change.
+Continuous delivery | Keep verified changes ready for release | Build and store an approved model package before rollout.
+Data validation gate | Block deployment if incoming data violates constraints | Stop a workflow after a feature type changes unexpectedly.
+Model quality gate | Require acceptance metrics before promoting an artifact | Refuse a classifier with insufficient minority-class recall.
+Staged rollout | Expand deployment gradually after observing behaviour | Send a small portion of users to the new version first.
+
+Model Drift and Alerts
+Data drift | A change in input distribution over time | Detect a surge in values outside the original feature range.
+Concept drift | The predictive relationship between inputs and outcomes changes | Notice the model is less accurate even when input ranges look familiar.
+Reference window | A baseline interval used for comparison | Compare last week's data with a previously stable month.
+Sustained threshold | An alert that requires a limit to be exceeded for a period | Avoid paging staff for a one-second latency spike.
+Alert triage | Investigate an alert before choosing a response | Check upstream feature quality before retraining.
+
+Governance and Rollbacks
+Approval record | Evidence of who authorized a release and when | Document an administrator's deployment decision.
+Access control | Restrict who can invoke or change system functions | Permit release promotion only to maintainers.
+Change log | A chronological list of changes | Identify what changed between two deployed versions.
+Rollback plan | Predefined actions for returning to a known good version | Restore the previous model and matching preprocessing.
+Retention policy | A rule for how long records or artifacts are kept | Specify when older training logs should be archived or removed.
+
+MLOps Project
+Workflow contract | Define pipeline inputs, outputs and expectations | Document schemas passed from data validation to training.
+Release criterion | A condition a release must satisfy | Require minimum evaluation quality and compatible artifact format.
+Serving validation | Test an artifact through its deployment interface | Send example requests to the same endpoint staff will monitor.
+Operational metric | Measure observable service behaviour | Track error and latency after releasing a new model.
+Recovery drill | Practise returning a service to a trusted state | Rehearse restoring the previous version in a test environment.
+
+Requirements Engineering
+Stakeholder | A person or group affected by a system | Confirm borrowing expectations with students and librarians.
+Functional requirement | A capability the system must provide | Specify that readers can return issued books.
+Quality requirement | A measurable property such as speed or accessibility | Specify an acceptable search response time.
+Acceptance criterion | An observable condition marking a requirement as satisfied | Verify that stock count increases after a valid return.
+Traceability | Connect requirements to design and verification | Link a lending requirement to its acceptance test.
+
+Design Modeling
+Use case | Describe interaction toward an actor's goal | Show how a student locates and borrows a title.
+Class model | Identify object types and relationships | Describe how an Account is associated with Loan records.
+Sequence diagram | Show messages between participants over time | Trace a checkout request from browser to service to database.
+State model | Describe valid states and transitions | Show a loan moving from issued to returned.
+Component model | Describe system parts and their interfaces | Identify the roles of the database, route handlers and scoring service.
+
+Software Architecture
+Layer | A group with a distinct responsibility in a system | Keep storage concerns separate from HTML presentation.
+Interface | A contract between components | Define the request and result format before implementing two modules.
+Coupling | How strongly components depend on each other | Evaluate how many unrelated modules must change after one schema edit.
+Cohesion | How closely related responsibilities are within a component | Group operations that all manage learning progress.
+Architecture decision record | A concise record of a meaningful design choice | Record why MySQL was selected and which tradeoffs were accepted.
+
+Design Patterns
+Strategy | Swap one behaviour implementation behind a common interface | Change the ranking algorithm without changing its callers.
+Adapter | Translate one incompatible interface into another | Wrap a catalogue API so it matches the app's repository interface.
+Factory | Encapsulate object construction | Create a storage adapter according to environment configuration.
+Observer | Notify subscribers when an observed state changes | Refresh registered views after a status update.
+Decorator | Wrap an object or operation to add behaviour | Add timing around a service without changing core logic.
+
+Software Testing
+Black-box test | Test based on observed inputs and outputs | Verify form behaviour using public requirements alone.
+Boundary value | Input at or near an operating limit | Test quiz scores just below and at the passing threshold.
+Integration test | Verify collaborating components together | Check stock changes after an actual database transaction.
+Smoke test | A quick check of essential functionality | Confirm sign-in and search after a deployment.
+Regression suite | Reusable checks that detect old failures | Rerun a case that formerly allowed duplicate returns.
+
+Refactoring
+Behaviour preservation | Maintain externally observable results through a code change | Keep loan validation outcomes the same after reorganising code.
+Extract function | Move a focused block into a named function | Centralize repeated grade calculations.
+Rename | Clarify an identifier's purpose | Replace an ambiguous flag name with is_overdue.
+Remove duplication | Consolidate repeated logic with the same responsibility | Reuse a common validation rule across endpoints.
+Characterization test | Capture current behaviour before changing implementation | Record existing edge cases before reorganising a legacy service.
+
+Version Control
+Commit | A recorded snapshot of a set of changes | Save a coherent inventory update with a descriptive message.
+Branch | A movable reference to a line of development | Isolate a quiz implementation from the release branch.
+Merge | Combine changes from lines of development | Integrate a completed feature into main while keeping both histories.
+Conflict | Overlapping changes that require a decision | Resolve two edits that alter the same assessment rule.
+Tag | A stable named reference to a specific committed version | Mark the exact commit deployed for a demonstration.
+
+Release Engineering
+Build | Convert source and dependencies into a usable artifact | Package the tested application for deployment.
+Artifact storage | A location holding versioned outputs | Retain previous release bundles for future retrieval.
+Release notes | A summary of the changes that users or maintainers need to know | Document a new assessment feature and its behaviour.
+Deployment | Put a released package into operation | Start a verified build in a target environment.
+Rollback | Restore a previously working release | Recover the known-good version after a failed rollout.
+
+Software Engineering Project
+Scope statement | Defines the work included in the project | Agree which borrowing and learning use cases are in the submission.
+Architecture sketch | A short representation of components and interactions | Show where validation, database access and the UI live.
+Test plan | Defines what to verify and how | Assign integration checks to each critical user journey.
+Code review | Examine a change for correctness and maintainability | Check that a colleague's changes preserve authorization.
+Handover guide | Instructions for setup, operation and support | Document environment variables and how to start a clean installation.
+
+Bandits
+Arm | One action available for repeated selection | Choose which recommendation strategy to try.
+Reward | The outcome observed after taking an action | Record whether the suggested book was opened.
+Exploration | Try actions to learn about their returns | Occasionally choose a less-tested suggestion.
+Exploitation | Prefer the best estimated action | Show the option with the strongest average results so far.
+Regret | Reward lost relative to a reference strategy | Measure the cumulative opportunity cost of uncertain choices.
+
+Markov Decision Processes
+State | Information sufficient for future transition probabilities given an action | Describe inventory and demand level for the next ordering decision.
+Action | A decision available from a state | Choose how many items to replenish.
+Transition probability | Chance of reaching a next state given current state and action | Model different demand outcomes after ordering.
+Reward function | Define immediate feedback for transitions or actions | Subtract the cost of excess inventory and missed demand.
+Discount factor | Reduce the weight of later rewards | Prefer nearer savings when comparing otherwise similar plans.
+
+Bellman Equations
+State value | Expected discounted return starting at a state under a policy | Evaluate a position before choosing a specific move.
+Action value | Expected return after making a particular initial choice | Compare each possible move at one game position.
+Bellman expectation | Express a policy's value through expected immediate and future rewards | Evaluate a fixed policy with weighted successor values.
+Bellman optimality | Use the best action to define optimal value recursively | Replace policy averaging with a maximum over choices.
+Backup | Update a current estimate using successors | Recompute a state's value from known transition probabilities.
+
+Dynamic Programming for Control
+Model-based backup | Use known dynamics to evaluate successor possibilities | Sum predicted values across all transitions when updating a state.
+Policy evaluation | Estimate values for a fixed action policy | Calculate how well a navigation rule performs without changing it.
+Policy improvement | Choose actions that improve a policy with respect to its values | Replace a poor decision with a larger estimated action return.
+Policy iteration | Alternate evaluation and improvement | Repeatedly score a strategy and adjust its choices.
+Value iteration | Apply optimality backups before extracting a policy | Update state values using best successors until sufficiently stable.
+
+Monte Carlo Methods
+Episode return | Sum discounted rewards over a completed trajectory | Calculate the observed total after a game ends.
+First-visit estimate | Average returns after first visits to a state per episode | Ignore repeat visits when forming a first-visit sample.
+Every-visit estimate | Use returns from all visits in a trajectory | Include a state again if it reappears in the same episode.
+On-policy estimation | Learn from experience generated by the policy being evaluated | Assess the same strategy used to choose the data-collection actions.
+Importance sampling | Reweight observations using relative action probabilities | Estimate a target policy using actions from a different behaviour policy.
+
+Temporal Difference Learning
+Bootstrapping | Update a prediction using another current prediction | Use next-state value before reaching the end of an episode.
+TD error | Difference between the one-step target and current prediction | Measure how surprising a reward plus estimated future value is.
+SARSA | Update using the next action actually selected | Evaluate a policy that sometimes chooses exploratory actions.
+Q-learning | Update using the maximum estimated next action value | Learn a greedy target even when behaviour explores.
+Eligibility trace | Emphasize recent states or actions in updates | Assign an observed error partly to earlier choices.
+
+Policy Gradients
+Parametric policy | A policy defined by adjustable parameters | Use neural weights to output probabilities for possible actions.
+Log-probability gradient | A direction for adjusting probability of sampled actions | Increase chance of actions associated with favourable outcomes.
+Baseline | A reference subtracted from return without changing the expected gradient | Reduce gradient variance by comparing to typical return.
+Advantage | Improvement over an expected state value | Distinguish a better-than-usual action from a favourable state.
+Entropy bonus | Reward a more dispersed action distribution | Discourage a policy from becoming deterministic too early.
+
+Deep Reinforcement Learning
+Function approximator | A model that generalizes value or policy across states | Predict action values from image observations.
+Experience replay | Reuse stored transitions for updates | Sample from an earlier buffer to reduce sequential correlation.
+Target network | A delayed copy used to stabilize value targets | Compute training targets using weights updated less frequently.
+Actor | A component choosing an action or action distribution | Output a steering decision given the current observation.
+Critic | A component estimating how valuable actions or states are | Estimate values to guide the policy update.
+
+Reinforcement Learning Project
+Environment specification | Define observations, actions, transitions and termination | Document how an episode in a navigation task operates.
+Reward design | Choose feedback aligned with the actual objective | Reward task success without rewarding unproductive loops.
+Random policy baseline | A comparison policy selecting actions randomly | Measure whether the learned strategy exceeds chance behaviour.
+Seeded evaluation | Evaluate on repeatable random trials | Compare two policies over identical initial state seeds.
+Learning stability | Consistency of learning across runs | Report whether returns vary widely under the same settings.
+
+Matrix Decompositions
+LU factorization | Express a matrix using triangular factors, with pivoting when needed | Solve several systems with the same coefficient matrix efficiently.
+QR factorization | Express a matrix using orthogonal and triangular factors | Solve least squares without forming the normal equations.
+Eigen decomposition | Express an eligible matrix through eigenvectors and eigenvalues | Analyze a symmetric linear operator along its principal directions.
+Singular value decomposition | Factor a matrix into orthogonal directions and singular values | Find a low-rank approximation even for a rectangular matrix.
+Rank | Number of linearly independent columns or rows | Identify redundant directions from zero singular values.
+
+Vector Calculus
+Partial derivative | Differentiate with one variable while holding others fixed | Measure the effect of changing one input near a point.
+Gradient | Collect partial derivatives of a scalar function | Find the direction of steepest local ascent.
+Directional derivative | Rate of change along a specified direction | Project the gradient onto a chosen unit vector.
+Jacobian | Matrix of first partial derivatives of a vector function | Approximate a coordinate transformation near an input.
+Hessian | Matrix of second partial derivatives of a scalar function | Examine curvature near a stationary point.
+
+Bayesian Inference
+Prior distribution | Represent uncertainty about a parameter before data | Specify plausible rates before observing any trials.
+Likelihood | The evidence's probability or density as a function of parameters | Assess how different rates explain observed successes.
+Posterior distribution | Updated uncertainty about parameters given evidence | Apply Bayes' rule after collecting observations.
+Credible interval | An interval with stated posterior probability | Summarize a range containing 95% of the parameter's posterior mass.
+Posterior predictive distribution | Average future outcome probabilities over posterior uncertainty | Estimate a new observation while integrating over parameter uncertainty.
+
+Regression and Uncertainty
+Point prediction | A single estimated outcome for a given input | Report the model's expected borrowing count.
+Prediction interval | A range targeting a future individual observation | Quantify how far an actual future count could depart from its estimate.
+Confidence interval for the mean | Estimate uncertainty about the mean response | Report bounds for the average response at a particular predictor value.
+Heteroscedasticity | Error variance changes across predictor levels | Inspect increasing spread in residuals as predictions rise.
+Residual diagnostic | Check errors for structure inconsistent with assumptions | Plot errors against fitted values to inspect uneven variation.
+
+Sampling and Simulation
+Sampling distribution | Distribution of a statistic across hypothetical repeated samples | Study how means vary when drawing repeated samples of one size.
+Bootstrap | Resample observed records with replacement | Estimate a statistic's variability without a simple formula.
+Monte Carlo simulation | Approximate a result using many random trials | Estimate the probability of a combined event by repeated experiments.
+Random seed | A fixed initialization of a pseudo-random sequence | Enable another analyst to reproduce simulated results.
+Simulation error | Random error caused by finite simulation repetitions | Improve precision by increasing the number of independent trials.
+
+Statistical Modeling Project
+Estimand | The exact quantity a study aims to estimate | Define the population's mean difference before fitting a model.
+Assumption check | Review whether modeling conditions are plausible | Inspect residual patterns before drawing conclusions.
+Uncertainty report | Communicate precision and sources of uncertainty | Give confidence intervals with a clear data description.
+Sensitivity analysis | Study whether conclusions depend on reasonable choices | Repeat an analysis under alternative inclusion criteria.
+Reproducible workflow | Record inputs, methods and settings for rerunning analysis | Share a script recreating all figures on the same data version.

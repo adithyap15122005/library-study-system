@@ -140,6 +140,7 @@ async function topicAdmin(ctx) {
     }
     const choices = ["Beginner", "Intermediate", "Advanced"]
       .map(level => option(level, level, topic.difficulty_level)).join("");
+    const material = topic.topic_id ? await api(`/admin/topics/${topic.topic_id}/quiz-material`) : {};
     render(ctx, "topics", "Academic topics are shared across the catalog and study pathways.", `
       <section class="panel pad">
         ${sectionHeading(topic.topic_id ? "Edit topic" : "Add topic")}
@@ -149,6 +150,9 @@ async function topicAdmin(ctx) {
             ${field("Subject", input("subject", topic.subject, 'maxlength="100" required'))}
             ${field("Difficulty", `<select name="difficulty_level">${choices}</select>`)}
             ${field("Description", textarea("description", topic.description), "wide")}
+            ${field("Custom quiz material", `<textarea name="quiz_material" rows="6" maxlength="7500"
+              aria-describedby="quiz-material-help">${esc(material.quiz_material || "")}</textarea>`, "wide")}
+            <p id="quiz-material-help" class="small muted wide">For custom topics, enter five lines. Separate each concept, definition, and practical example with a |. Leave blank to use Folio’s built-in material when available.</p>
           </div>
           ${message}<div class="actions">${submit("Save topic")} ${linkTo(adminUrl("topics"), "Cancel", "", "button secondary")}</div>
         </form>

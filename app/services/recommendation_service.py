@@ -132,8 +132,8 @@ def _rank_books(books, profile, interests, preferred_ids, reviews, *, include_fa
 
     if ranked:
         return sorted(ranked, key=lambda result: (
-            -result[1] * (1.0 if result[0].available_copies > 0 else 0.94),
             result[0].available_copies <= 0,
+            -result[1],
             result[0].title.casefold(),
             result[0].book_id,
         ))
@@ -154,11 +154,7 @@ def rank_topic_books(books, topic_id, name, description):
     )]
 
 
-def generate_recommendations(user, topic_id=None, limit=8):
-    # Keep a single, complete ranking per student and recommendation context.
-    user = db.session.scalar(
-        db.select(User).where(User.user_id == user.user_id).with_for_update().execution_options(populate_existing=True)
-    )
+def rank_recommendations(user, topic_id):
     focus_topic = db.session.get(Topic, topic_id) if topic_id is not None else None
     if topic_id is not None and focus_topic is None:
         raise APIError(404, "This recommendation topic was not found.")
@@ -167,7 +163,15 @@ def generate_recommendations(user, topic_id=None, limit=8):
                                    .options(selectinload(Book.topics)).order_by(Book.book_id)))
     books_by_id = {book.book_id: book for book in books}
     profile, interests, preferred_ids = _preference_profile(user, focus_topic, books_by_id)
-    ranked = _rank_books(books, profile, interests, preferred_ids, _recent_reviews(), include_fallback=focus_topic is None)
+    return _rank_books(books, profile, interests, preferred_ids, _recent_reviews(), include_fallback=focus_topic is None)
+
+
+def generate_recommendations(user, topic_id=None, limit=8):
+    # Keep a single, complete ranking per student and recommendation context.
+    user = db.session.scalar(
+        db.select(User).where(User.user_id == user.user_id).with_for_update().execution_options(populate_existing=True)
+    )
+    ranked = rank_recommendations(user, topic_id)
     db.session.execute(
         db.delete(Recommendation).where(Recommendation.user_id == user.user_id, Recommendation.topic_id == topic_id)
     )

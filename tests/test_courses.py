@@ -8,6 +8,7 @@ from app.extensions import db
 from app.models import Book, Borrow, ProgressLedger, StudyPathway, topic_prerequisite
 from scripts.import_catalog import import_editions, load_editions, valid_isbn
 from scripts.seed_data import seed_courses, seed_demo_inventory
+from conftest import quiz_submission
 
 
 def test_bundled_editions_are_unique_and_have_source_records():
@@ -102,7 +103,8 @@ def test_full_machine_learning_preview_and_generation(app, machine_learning, sig
     assert change(sign_in("admin"), "POST", "/api/pathways/from-course", body).status_code == 403
     response = change(client, "POST", f"/api/pathway-topics/{pathway['steps'][-1]['pathway_topic_id']}/complete")
     assert response.status_code == 409
-    assert change(client, "POST", f"/api/pathway-topics/{pathway['steps'][0]['pathway_topic_id']}/complete").status_code == 200
+    first_id = pathway["steps"][0]["pathway_topic_id"]
+    assert change(client, "POST", f"/api/pathway-topics/{first_id}/complete", quiz_submission(client, first_id)).status_code == 200
     proof = client.get(f"{base}/ledger").get_json()
     assert proof["verification"]["valid"] and len(proof["entries"]) == 1
     repeated = change(client, "POST", "/api/pathways/from-course", body)

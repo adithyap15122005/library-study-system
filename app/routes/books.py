@@ -114,7 +114,11 @@ def book_detail(book_id):
         shared = db.select(book_topic.c.book_id, db.func.count().label("matches")).where(
             book_topic.c.topic_id.in_(topic_ids)
         ).group_by(book_topic.c.book_id).subquery()
-        related = db.select(Book).join(shared, shared.c.book_id == Book.book_id).order_by(shared.c.matches.desc())
+        related = db.select(Book).outerjoin(shared, shared.c.book_id == Book.book_id)
+        match = shared.c.matches.is_not(None)
+        if book.category:
+            match = db.or_(match, Book.category == book.category)
+        related = related.where(match).order_by((Book.available_copies > 0).desc(), shared.c.matches.desc())
     elif book.category:
         related = db.select(Book).where(Book.category == book.category)
     else:

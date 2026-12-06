@@ -73,7 +73,10 @@ async function details(ctx) {
         </form>
       </section>` : ""}
     </div>
-    ${related.length ? `<section class="section">${sectionHeading("Related books")}<div class="book-grid">${related.slice(0, 4).map(item => bookCard(item)).join("")}</div></section>` : ""}`);
+    ${related.length ? `<section class="section">${sectionHeading(
+      !book.available_copies && related.some(item => item.available_copies > 0) ? "Available alternatives" : "Related books",
+      !book.available_copies ? "Browse similar titles and compare current availability." : "",
+    )}<div class="book-grid">${related.slice(0, 4).map(item => bookCard(item)).join("")}</div></section>` : ""}`);
   ctx.actions("borrow", async () => {
     await api("/borrows", { method: "POST", body: { book_id: book.book_id } });
     ctx.notice("Book borrowed. See your due date in My borrowings.");

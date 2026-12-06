@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.extensions import db
 from app.models import Book, PathwayTopic, ProgressLedger, Recommendation, StudyPathway, utcnow
 from app.services import ledger_service
+from conftest import quiz_submission
 
 
 def create_learning_path(client, change, demo, *, include=True):
@@ -21,7 +22,8 @@ def create_learning_path(client, change, demo, *, include=True):
 
 
 def finish_step(client, change, step):
-    return change(client, "POST", f"/api/pathway-topics/{step['pathway_topic_id']}/complete")
+    step_id = step["pathway_topic_id"]
+    return change(client, "POST", f"/api/pathway-topics/{step_id}/complete", quiz_submission(client, step_id))
 
 
 def ledger_url(pathway):

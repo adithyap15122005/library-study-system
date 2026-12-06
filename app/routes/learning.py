@@ -5,13 +5,14 @@ from sqlalchemy.orm import selectinload
 
 from app.api import APIError, integer, iso, payload, require_user, string
 from app.extensions import db
-from app.models import Book, Recommendation, StudyPathway, Topic, book_topic
+from app.models import Book, Recommendation, StudyPathway, Topic, book_topic, utcnow
 from app.routes.books import ratings_for
 from app.serializers import book_data, topic_data
 from app.services.ledger_service import read_entries, verify_chain
-from app.services.pathway_service import assert_pathway_owner, complete_step, create_pathway, missing_steps
+from app.services.pathway_service import assert_pathway_owner, create_pathway, eligible_step, missing_steps, record_completion
+from app.services.quiz_service import create_challenge, grade_attempt, material_for
 from app.services.prerequisite_service import add_prerequisite, prerequisite_graph, remove_prerequisite
-from app.services.recommendation_service import generate_recommendations, rank_topic_books
+from app.services.recommendation_service import MODEL_TYPE, generate_recommendations, rank_recommendations, rank_topic_books
 
 learning = Blueprint("learning", __name__, url_prefix="/api")
 
@@ -39,7 +40,9 @@ def books_by_topic(topic_ids, *, verified=False):
             candidates[topic.topic_id] = rank_topic_books(
                 candidates[topic.topic_id], topic.topic_id, topic.name, topic.description,
             )
-            candidates[topic.topic_id].sort(key=lambda book: (topic.topic_id, book.book_id) not in featured)
+            candidates[topic.topic_id].sort(key=lambda book: (
+                book.available_copies <= 0, (topic.topic_id, book.book_id) not in featured,
+            ))
     grouped = defaultdict(list)
     for topic_id, books in candidates.items():
         grouped[topic_id] = [book_data(book, *ratings.get(book.book_id, (None, 0))) for book in books]
@@ -83,6 +86,7 @@ def pathway_detail(pathway):
             "pathway_topic_id": step.pathway_topic_id, "sequence_no": step.sequence_no,
             "module": step.module, "estimated_hours": step.estimated_hours,
             "is_completed": step.is_completed, "completed_at": iso(step.completed_at), "state": state,
+            "quiz_available": material_for(step.topic) is not None,
             "prerequisites": topic_references(sorted(graph.get(step.topic_id, ())), names),
             "blocked_by": topic_references(blocked_by, names),
             "books": book_map[step.topic_id][:5] if pathway.course_id else book_map[step.topic_id],
@@ -197,9 +201,19 @@ def pathway_topics(pathway_id):
 @learning.post("/pathway-topics/<int:step_id>/complete")
 @require_user("student")
 def pathway_step_complete(step_id):
-    pathway = complete_step(g.user.user_id, integer(step_id, "Pathway step ID"))
+    pathway, step, steps = eligible_step(g.user.user_id, integer(step_id, "Pathway step ID"), lock=True)
+    grade = grade_attempt(step, payload())
+    if grade["passed"]:
+        record_completion(pathway, step, steps)
     db.session.commit()
-    return {"pathway": pathway_detail(pathway)}
+    return {"pathway": pathway_detail(pathway), "grade": grade}
+
+
+@learning.get("/pathway-topics/<int:step_id>/quiz")
+@require_user("student")
+def pathway_quiz(step_id):
+    pathway, step, _ = eligible_step(g.user.user_id, integer(step_id, "Pathway step ID"))
+    return {**create_challenge(step), "topic": step.topic.name, "pathway_id": pathway.pathway_id}
 
 
 @learning.get("/pathways/<int:pathway_id>/ledger")
@@ -265,4 +279,21 @@ def recommendations_get():
         .options(selectinload(Recommendation.book), selectinload(Recommendation.topic))
         .order_by(Recommendation.rec_id)
     )
-    return {"recommendations": recommendation_data(list(db.session.scalars(statement)))}
+    saved = list(db.session.scalars(statement))
+    if not any(row.book.available_copies <= 0 for row in saved):
+        return {"recommendations": recommendation_data(saved)}
+
+    ranked = rank_recommendations(g.user, topic_id)
+    saved_by_book = {row.book_id: row for row in saved}
+    refreshed = []
+    refreshed_at = utcnow()
+    for book, score, reason in ranked[:len(saved)]:
+        existing = saved_by_book.get(book.book_id)
+        refreshed.append(existing or Recommendation(
+            book=book, book_id=book.book_id, topic_id=topic_id, topic=saved[0].topic,
+            score=score, model_type=MODEL_TYPE, generated_at=refreshed_at, reason=reason,
+        ))
+    items = recommendation_data(refreshed)
+    return {"recommendations": items, "in_stock_replacements": sum(
+        row["book"]["available_copies"] > 0 and row["book_id"] not in saved_by_book for row in items
+    )}

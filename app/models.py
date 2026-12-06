@@ -134,6 +134,7 @@ class Topic(db.Model):
     description = db.Column(db.Text, nullable=False)
     subject = db.Column(db.String(100), nullable=False)
     difficulty_level = db.Column(db.String(30), nullable=False)
+    quiz_material = db.Column(db.JSON(none_as_null=True))
     books = db.relationship(Book, secondary=book_topic, viewonly=True, order_by=Book.title)
 
 
@@ -236,6 +237,20 @@ class PathwayTopic(db.Model):
     module = db.Column(db.String(100))
     estimated_hours = db.Column(db.Integer)
     topic = db.relationship(Topic)
+
+
+class QuizAttempt(db.Model):
+    __tablename__ = "quiz_attempt"
+    __table_args__ = (
+        db.CheckConstraint("correct_answers BETWEEN 0 AND 15", name="correct_range"),
+        db.Index("ix_quiz_attempt_step", "pathway_topic_id", "attempted_at"),
+        INNODB,
+    )
+
+    challenge_id = db.Column(CHAR(32, charset="ascii", collation="ascii_bin"), primary_key=True)
+    pathway_topic_id = db.Column(db.Integer, foreign_key("pathway_topic.pathway_topic_id"), nullable=False)
+    attempted_at = db.Column(DATETIME(fsp=6), nullable=False, default=utcnow)
+    correct_answers = db.Column(db.Integer, nullable=False)
 
 
 class ProgressLedger(db.Model):
